@@ -214,11 +214,12 @@ export default function NewsPage() {
                 {/* Cover Image & Category Badge */}
                 <Link
                   to={`/news/${article.slug}`}
-                  className="relative aspect-[16/10] overflow-hidden bg-charcoal-100 block"
+                  className="relative aspect-[3/2] overflow-hidden bg-charcoal-100 block"
                 >
                   <OptimizedImage
-                    src={article.cover_image_url || '/images/placeholder-news-1.jpg'}
+                    src={article.cover_image_url || '/images/curated/news/01-community-gathering.jpg'}
                     alt={t(article.title_en, article.title_mr)}
+                    objectPosition="center 20%"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-60 group-hover:opacity-30 transition-opacity" />

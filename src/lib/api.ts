@@ -1,10 +1,10 @@
 /**
- * Data API layer - abstracts data fetching between Supabase and initial data.
- * When Supabase is configured and has data, fetches live from the database.
- * Falls back gracefully to initial mock data if tables are empty or loading fails.
+ * Data API layer - reads & persists site content using Cloudflare D1 (/api/cms/* and /api/banner-hd-photos)
+ * and Cloudflare KV (/api/banner-media), with graceful localStorage/default fallback for pure local preview.
  */
 
-import { supabase, isSupabaseConfigured } from '@/lib/supabase';
+import { fetchCmsDoc, saveCmsDoc } from '@/lib/cms';
+import { getAdminAuthToken } from '@/lib/auth/AuthContext';
 import {
   mockHomepageSections,
   mockNewsArticles,
@@ -20,6 +20,58 @@ import type {
   EventItem,
   SocialPost,
 } from '@/types/database';
+import {
+  AboutPageData,
+  AboutHeroData,
+  AboutChapterItem,
+  AboutValueItem,
+  AboutMilestoneItem,
+  AboutBottomCtaData,
+  PublicWorkPageData,
+  PublicWorkItem,
+  ContactPageData,
+  OfficeLocation,
+  PrivacyPageData,
+  PrivacySectionItem,
+  BannerHdPhotosData,
+  BannerHdPhotoItem,
+  DEFAULT_ABOUT_PAGE_DATA,
+  DEFAULT_PUBLIC_WORK_PAGE_DATA,
+  DEFAULT_CONTACT_PAGE_DATA,
+  DEFAULT_PRIVACY_PAGE_DATA,
+  DEFAULT_BANNER_HD_PHOTOS_DATA,
+} from '@/lib/pageDataDefaults';
+
+export type {
+  AboutPageData,
+  AboutHeroData,
+  AboutChapterItem,
+  AboutValueItem,
+  AboutMilestoneItem,
+  AboutBottomCtaData,
+  PublicWorkPageData,
+  PublicWorkItem,
+  ContactPageData,
+  OfficeLocation,
+  PrivacyPageData,
+  PrivacySectionItem,
+  BannerHdPhotosData,
+  BannerHdPhotoItem,
+};
+
+const STORAGE_KEYS = {
+  homepageSections: 'bb_cms_homepage_sections_v1',
+  news: 'bb_cms_news_v1',
+  gallery: 'bb_cms_gallery_v1',
+  events: 'bb_cms_events_v1',
+  social: 'bb_cms_social_v1',
+  settingsPrefix: 'bb_cms_settings_',
+  about: 'bb_page_data_about_v2',
+  publicWork: 'bb_page_data_public_work_v2',
+  contact: 'bb_page_data_contact_v1',
+  privacy: 'bb_page_data_privacy_v1',
+  bannerHdPhotos: 'bb_page_data_banner_hd_photos_v1',
+};
 
 export function isValidUuid(id?: string | null): boolean {
   if (!id) return false;
@@ -30,304 +82,194 @@ export function isValidUuid(id?: string | null): boolean {
 // Homepage Sections
 // ============================================================
 
-export async function getHomepageSections(): Promise<HomepageSection[]> {
-  if (!isSupabaseConfigured || !supabase) {
-    return mockHomepageSections.filter((s) => s.is_visible).sort((a, b) => a.display_order - b.display_order);
-  }
-
-  try {
-    const { data, error } = await supabase
-      .from('homepage_sections')
-      .select('*')
-      .eq('is_visible', true)
-      .order('display_order', { ascending: true });
-
-    if (error || !data || data.length === 0) {
-      return mockHomepageSections.filter((s) => s.is_visible).sort((a, b) => a.display_order - b.display_order);
+function ensureBannerHdSectionPresent(rows: HomepageSection[]): HomepageSection[] {
+  const cloned = [...rows];
+  if (!cloned.some((r) => r.section_key === 'banner_hd_photos')) {
+    const defaultBannerSection = mockHomepageSections.find(
+      (m) => m.section_key === 'banner_hd_photos'
+    );
+    if (defaultBannerSection) {
+      const galleryIdx = cloned.findIndex((r) => r.section_key === 'gallery');
+      const insertAt = galleryIdx >= 0 ? galleryIdx + 1 : cloned.length;
+      cloned.splice(insertAt, 0, defaultBannerSection);
     }
-
-    return data as HomepageSection[];
-  } catch (err) {
-    console.error('Error fetching homepage sections:', err);
-    return mockHomepageSections.filter((s) => s.is_visible).sort((a, b) => a.display_order - b.display_order);
   }
+  return cloned.sort((a, b) => a.display_order - b.display_order);
 }
 
 export async function getAllHomepageSections(): Promise<HomepageSection[]> {
-  if (!isSupabaseConfigured || !supabase) {
-    return mockHomepageSections.sort((a, b) => a.display_order - b.display_order);
+  const remote = await fetchCmsDoc<HomepageSection[]>(
+    'homepage_sections',
+    STORAGE_KEYS.homepageSections
+  );
+  if (remote && Array.isArray(remote) && remote.length > 0) {
+    return ensureBannerHdSectionPresent(remote);
   }
+  return [...mockHomepageSections].sort((a, b) => a.display_order - b.display_order);
+}
 
-  try {
-    const { data, error } = await supabase
-      .from('homepage_sections')
-      .select('*')
-      .order('display_order', { ascending: true });
+export async function getHomepageSections(): Promise<HomepageSection[]> {
+  const all = await getAllHomepageSections();
+  return all.filter((s) => s.is_visible).sort((a, b) => a.display_order - b.display_order);
+}
 
-    if (error || !data || data.length === 0) {
-      return mockHomepageSections.sort((a, b) => a.display_order - b.display_order);
-    }
+export async function saveAllHomepageSections(
+  sections: HomepageSection[]
+): Promise<{ error: string | null }> {
+  const res = await saveCmsDoc<HomepageSection[]>(
+    'homepage_sections',
+    sections,
+    STORAGE_KEYS.homepageSections
+  );
+  if (res.error) return res;
 
-    return data as HomepageSection[];
-  } catch (err) {
-    console.error('Error fetching all homepage sections:', err);
-    return mockHomepageSections;
+  // Keep about_intro photo synced with leader profile settings
+  const aboutSec = sections.find((s) => s.section_key === 'about_intro');
+  if (aboutSec?.image_url) {
+    const prevProfile = await getSiteSettings('profile');
+    await updateSiteSettings('profile', {
+      ...(prevProfile || mockSiteSettings.profile),
+      profile_image: aboutSec.image_url,
+    });
   }
+  return { error: null };
 }
 
 export async function updateHomepageSection(
   id: string,
   updates: Partial<HomepageSection>
 ): Promise<{ error: string | null }> {
-  if (!isSupabaseConfigured || !supabase) {
-    console.warn('[Dev Mode] Homepage section update not persisted:', id, updates);
-    return { error: null };
-  }
-
-  const { error } = await supabase
-    .from('homepage_sections')
-    .update(updates)
-    .eq('id', id);
-
-  return { error: error?.message ?? null };
+  const current = await getAllHomepageSections();
+  const next = current.map((sec) =>
+    sec.id === id ? { ...sec, ...updates, updated_at: new Date().toISOString() } : sec
+  );
+  return saveAllHomepageSections(next);
 }
 
 // ============================================================
 // News Articles
 // ============================================================
 
-export async function getPublishedNews(): Promise<NewsArticle[]> {
-  if (!isSupabaseConfigured || !supabase) {
-    return mockNewsArticles.filter((a) => a.status === 'published');
+export async function getAllNews(): Promise<NewsArticle[]> {
+  const remote = await fetchCmsDoc<NewsArticle[]>('news_articles', STORAGE_KEYS.news);
+  if (remote && Array.isArray(remote)) {
+    return remote;
   }
-
-  try {
-    const { data, error } = await supabase
-      .from('news_articles')
-      .select('*')
-      .eq('status', 'published')
-      .order('published_at', { ascending: false });
-
-    if (error || !data || data.length === 0) {
-      return mockNewsArticles.filter((a) => a.status === 'published');
-    }
-
-    return data as NewsArticle[];
-  } catch (err) {
-    console.error('Error fetching news:', err);
-    return mockNewsArticles.filter((a) => a.status === 'published');
-  }
+  return mockNewsArticles;
 }
 
-export async function getAllNews(): Promise<NewsArticle[]> {
-  if (!isSupabaseConfigured || !supabase) {
-    return mockNewsArticles;
-  }
-
-  try {
-    const { data, error } = await supabase
-      .from('news_articles')
-      .select('*')
-      .order('created_at', { ascending: false });
-
-    if (error || !data || data.length === 0) {
-      return mockNewsArticles;
-    }
-
-    return data as NewsArticle[];
-  } catch (err) {
-    console.error('Error fetching all news:', err);
-    return mockNewsArticles;
-  }
+export async function getPublishedNews(): Promise<NewsArticle[]> {
+  const all = await getAllNews();
+  return all
+    .filter((a) => a.status === 'published')
+    .sort((a, b) => {
+      const da = new Date(a.published_at || a.created_at).getTime();
+      const db = new Date(b.published_at || b.created_at).getTime();
+      return db - da;
+    });
 }
 
 export async function getNewsBySlug(slug: string): Promise<NewsArticle | null> {
-  if (!isSupabaseConfigured || !supabase) {
-    return mockNewsArticles.find((a) => a.slug === slug) || null;
-  }
-
-  try {
-    const { data, error } = await supabase
-      .from('news_articles')
-      .select('*')
-      .eq('slug', slug)
-      .single();
-
-    if (error || !data) {
-      return mockNewsArticles.find((a) => a.slug === slug) || null;
-    }
-
-    return data as NewsArticle;
-  } catch {
-    return mockNewsArticles.find((a) => a.slug === slug) || null;
-  }
+  const all = await getAllNews();
+  return all.find((a) => a.slug === slug) || null;
 }
 
 export async function getNewsById(id: string): Promise<NewsArticle | null> {
-  if (!isSupabaseConfigured || !supabase) {
-    return mockNewsArticles.find((a) => a.id === id) || null;
-  }
+  const all = await getAllNews();
+  return all.find((a) => a.id === id) || null;
+}
 
-  try {
-    const { data, error } = await supabase
-      .from('news_articles')
-      .select('*')
-      .eq('id', id)
-      .single();
-
-    if (error || !data) {
-      return mockNewsArticles.find((a) => a.id === id) || null;
-    }
-
-    return data as NewsArticle;
-  } catch {
-    return mockNewsArticles.find((a) => a.id === id) || null;
-  }
+export async function saveAllNewsArticles(
+  articles: NewsArticle[]
+): Promise<{ error: string | null }> {
+  return saveCmsDoc<NewsArticle[]>('news_articles', articles, STORAGE_KEYS.news);
 }
 
 export async function createNewsArticle(
   article: Omit<NewsArticle, 'id' | 'created_at' | 'updated_at'>
 ): Promise<{ data: NewsArticle | null; error: string | null }> {
-  if (!isSupabaseConfigured || !supabase) {
-    const mock: NewsArticle = {
-      ...article,
-      id: crypto.randomUUID(),
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    };
-    return { data: mock, error: null };
-  }
-
-  const { data, error } = await supabase
-    .from('news_articles')
-    .insert(article)
-    .select()
-    .single();
-
-  return { data: data as NewsArticle | null, error: error?.message ?? null };
+  const now = new Date().toISOString();
+  const created: NewsArticle = {
+    ...article,
+    id: crypto.randomUUID(),
+    created_at: now,
+    updated_at: now,
+  };
+  const current = await getAllNews();
+  const { error } = await saveAllNewsArticles([created, ...current]);
+  return { data: error ? null : created, error };
 }
 
 export async function updateNewsArticle(
   id: string,
   updates: Partial<NewsArticle>
 ): Promise<{ error: string | null }> {
-  if (!isSupabaseConfigured || !supabase) {
-    return { error: null };
-  }
-
-  const { error } = await supabase
-    .from('news_articles')
-    .update(updates)
-    .eq('id', id);
-
-  return { error: error?.message ?? null };
+  const current = await getAllNews();
+  const now = new Date().toISOString();
+  const next = current.map((item) =>
+    item.id === id ? { ...item, ...updates, updated_at: now } : item
+  );
+  return saveAllNewsArticles(next);
 }
 
 export async function deleteNewsArticle(id: string): Promise<{ error: string | null }> {
-  if (!isSupabaseConfigured || !supabase) {
-    return { error: null };
-  }
-
-  const { error } = await supabase.from('news_articles').delete().eq('id', id);
-
-  return { error: error?.message ?? null };
+  const current = await getAllNews();
+  return saveAllNewsArticles(current.filter((item) => item.id !== id));
 }
 
 // ============================================================
 // Gallery Items
 // ============================================================
 
-export async function getVisibleGalleryItems(): Promise<GalleryItem[]> {
-  if (!isSupabaseConfigured || !supabase) {
-    return mockGalleryItems.filter((g) => g.is_visible);
+export async function getAllGalleryItems(): Promise<GalleryItem[]> {
+  const remote = await fetchCmsDoc<GalleryItem[]>('gallery_items', STORAGE_KEYS.gallery);
+  if (remote && Array.isArray(remote)) {
+    return [...remote].sort((a, b) => a.display_order - b.display_order);
   }
-
-  try {
-    const { data, error } = await supabase
-      .from('gallery_items')
-      .select('*')
-      .eq('is_visible', true)
-      .order('display_order', { ascending: true });
-
-    if (error || !data || data.length === 0) {
-      return mockGalleryItems.filter((g) => g.is_visible);
-    }
-
-    return data as GalleryItem[];
-  } catch (err) {
-    console.error('Error fetching gallery:', err);
-    return mockGalleryItems.filter((g) => g.is_visible);
-  }
+  return [...mockGalleryItems].sort((a, b) => a.display_order - b.display_order);
 }
 
-export async function getAllGalleryItems(): Promise<GalleryItem[]> {
-  if (!isSupabaseConfigured || !supabase) {
-    return mockGalleryItems;
-  }
+export async function getVisibleGalleryItems(): Promise<GalleryItem[]> {
+  const all = await getAllGalleryItems();
+  return all.filter((g) => g.is_visible);
+}
 
-  try {
-    const { data, error } = await supabase
-      .from('gallery_items')
-      .select('*')
-      .order('display_order', { ascending: true });
-
-    if (error || !data || data.length === 0) {
-      return mockGalleryItems;
-    }
-
-    return data as GalleryItem[];
-  } catch (err) {
-    console.error('Error fetching all gallery items:', err);
-    return mockGalleryItems;
-  }
+export async function saveAllGalleryItems(
+  items: GalleryItem[]
+): Promise<{ error: string | null }> {
+  return saveCmsDoc<GalleryItem[]>('gallery_items', items, STORAGE_KEYS.gallery);
 }
 
 export async function createGalleryItem(
   item: Omit<GalleryItem, 'id' | 'created_at' | 'updated_at'>
 ): Promise<{ data: GalleryItem | null; error: string | null }> {
-  if (!isSupabaseConfigured || !supabase) {
-    const mock: GalleryItem = {
-      ...item,
-      id: crypto.randomUUID(),
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    };
-    return { data: mock, error: null };
-  }
-
-  const { data, error } = await supabase
-    .from('gallery_items')
-    .insert(item)
-    .select()
-    .single();
-
-  return { data: data as GalleryItem | null, error: error?.message ?? null };
+  const now = new Date().toISOString();
+  const created: GalleryItem = {
+    ...item,
+    id: crypto.randomUUID(),
+    created_at: now,
+    updated_at: now,
+  };
+  const current = await getAllGalleryItems();
+  const { error } = await saveAllGalleryItems([created, ...current]);
+  return { data: error ? null : created, error };
 }
 
 export async function updateGalleryItem(
   id: string,
   updates: Partial<GalleryItem>
 ): Promise<{ error: string | null }> {
-  if (!isSupabaseConfigured || !supabase) {
-    return { error: null };
-  }
-
-  const { error } = await supabase
-    .from('gallery_items')
-    .update(updates)
-    .eq('id', id);
-
-  return { error: error?.message ?? null };
+  const current = await getAllGalleryItems();
+  const now = new Date().toISOString();
+  const next = current.map((item) =>
+    item.id === id ? { ...item, ...updates, updated_at: now } : item
+  );
+  return saveAllGalleryItems(next);
 }
 
 export async function deleteGalleryItem(id: string): Promise<{ error: string | null }> {
-  if (!isSupabaseConfigured || !supabase) {
-    return { error: null };
-  }
-
-  const { error } = await supabase.from('gallery_items').delete().eq('id', id);
-
-  return { error: error?.message ?? null };
+  const current = await getAllGalleryItems();
+  return saveAllGalleryItems(current.filter((item) => item.id !== id));
 }
 
 // ============================================================
@@ -335,184 +277,103 @@ export async function deleteGalleryItem(id: string): Promise<{ error: string | n
 // ============================================================
 
 export async function getEvents(): Promise<EventItem[]> {
-  if (!isSupabaseConfigured || !supabase) {
-    return mockEvents;
+  const remote = await fetchCmsDoc<EventItem[]>('events', STORAGE_KEYS.events);
+  if (remote && Array.isArray(remote)) {
+    return remote;
   }
+  return mockEvents;
+}
 
-  try {
-    const { data, error } = await supabase
-      .from('events')
-      .select('*')
-      .order('event_date', { ascending: false });
-
-    if (error || !data || data.length === 0) {
-      return mockEvents;
-    }
-
-    return data as EventItem[];
-  } catch (err) {
-    console.error('Error fetching events:', err);
-    return mockEvents;
-  }
+export async function saveAllEvents(events: EventItem[]): Promise<{ error: string | null }> {
+  return saveCmsDoc<EventItem[]>('events', events, STORAGE_KEYS.events);
 }
 
 export async function createEvent(
   event: Omit<EventItem, 'id' | 'created_at' | 'updated_at'>
 ): Promise<{ data: EventItem | null; error: string | null }> {
-  if (!isSupabaseConfigured || !supabase) {
-    const mock: EventItem = {
-      ...event,
-      id: crypto.randomUUID(),
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    };
-    return { data: mock, error: null };
-  }
-
-  const { data, error } = await supabase
-    .from('events')
-    .insert(event)
-    .select()
-    .single();
-
-  return { data: data as EventItem | null, error: error?.message ?? null };
+  const now = new Date().toISOString();
+  const created: EventItem = {
+    ...event,
+    id: crypto.randomUUID(),
+    created_at: now,
+    updated_at: now,
+  };
+  const current = await getEvents();
+  const { error } = await saveAllEvents([created, ...current]);
+  return { data: error ? null : created, error };
 }
 
 export async function updateEvent(
   id: string,
   updates: Partial<EventItem>
 ): Promise<{ error: string | null }> {
-  if (!isSupabaseConfigured || !supabase) {
-    return { error: null };
-  }
-
-  const { error } = await supabase
-    .from('events')
-    .update(updates)
-    .eq('id', id);
-
-  return { error: error?.message ?? null };
+  const current = await getEvents();
+  const now = new Date().toISOString();
+  const next = current.map((item) =>
+    item.id === id ? { ...item, ...updates, updated_at: now } : item
+  );
+  return saveAllEvents(next);
 }
 
 export async function deleteEvent(id: string): Promise<{ error: string | null }> {
-  if (!isSupabaseConfigured || !supabase) {
-    return { error: null };
-  }
-
-  const { error } = await supabase.from('events').delete().eq('id', id);
-
-  return { error: error?.message ?? null };
+  const current = await getEvents();
+  return saveAllEvents(current.filter((item) => item.id !== id));
 }
 
 // ============================================================
 // Social Posts
 // ============================================================
 
-export async function getFeaturedSocialPosts(): Promise<SocialPost[]> {
-  if (!isSupabaseConfigured || !supabase) {
-    return mockSocialPosts.filter((p) => p.is_featured);
+export async function getAllSocialPosts(): Promise<SocialPost[]> {
+  const remote = await fetchCmsDoc<SocialPost[]>('social_posts', STORAGE_KEYS.social);
+  if (remote && Array.isArray(remote)) {
+    return [...remote].sort((a, b) => a.display_order - b.display_order);
   }
-
-  try {
-    // 1. Fetch featured posts curated by admin
-    const { data: featuredData, error: featuredError } = await supabase
-      .from('social_posts')
-      .select('*')
-      .eq('is_featured', true)
-      .order('display_order', { ascending: true })
-      .order('created_at', { ascending: false })
-      .limit(8);
-
-    if (!featuredError && featuredData && featuredData.length > 0) {
-      return featuredData as SocialPost[];
-    }
-
-    // 2. Fallback: if no posts are marked as featured, fetch latest posts automatically
-    const { data: latestData, error: latestError } = await supabase
-      .from('social_posts')
-      .select('*')
-      .order('created_at', { ascending: false })
-      .limit(4);
-
-    if (!latestError && latestData && latestData.length > 0) {
-      return latestData as SocialPost[];
-    }
-
-    return mockSocialPosts.filter((p) => p.is_featured);
-  } catch (err) {
-    console.error('Error fetching social posts:', err);
-    return mockSocialPosts.filter((p) => p.is_featured);
-  }
+  return [...mockSocialPosts].sort((a, b) => a.display_order - b.display_order);
 }
 
-export async function getAllSocialPosts(): Promise<SocialPost[]> {
-  if (!isSupabaseConfigured || !supabase) {
-    return mockSocialPosts;
-  }
+export async function getFeaturedSocialPosts(): Promise<SocialPost[]> {
+  const all = await getAllSocialPosts();
+  const featured = all.filter((p) => p.is_featured).slice(0, 8);
+  return featured.length > 0 ? featured : all.slice(0, 4);
+}
 
-  try {
-    const { data, error } = await supabase
-      .from('social_posts')
-      .select('*')
-      .order('display_order', { ascending: true });
-
-    if (error || !data || data.length === 0) {
-      return mockSocialPosts;
-    }
-
-    return data as SocialPost[];
-  } catch (err) {
-    console.error('Error fetching all social posts:', err);
-    return mockSocialPosts;
-  }
+export async function saveAllSocialPosts(
+  posts: SocialPost[]
+): Promise<{ error: string | null }> {
+  return saveCmsDoc<SocialPost[]>('social_posts', posts, STORAGE_KEYS.social);
 }
 
 export async function createSocialPost(
   post: Omit<SocialPost, 'id' | 'created_at' | 'updated_at'>
 ): Promise<{ data: SocialPost | null; error: string | null }> {
-  if (!isSupabaseConfigured || !supabase) {
-    const mock: SocialPost = {
-      ...post,
-      id: crypto.randomUUID(),
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    };
-    return { data: mock, error: null };
-  }
-
-  const { data, error } = await supabase
-    .from('social_posts')
-    .insert(post)
-    .select()
-    .single();
-
-  return { data: data as SocialPost | null, error: error?.message ?? null };
+  const now = new Date().toISOString();
+  const created: SocialPost = {
+    ...post,
+    id: crypto.randomUUID(),
+    created_at: now,
+    updated_at: now,
+  };
+  const current = await getAllSocialPosts();
+  const { error } = await saveAllSocialPosts([created, ...current]);
+  return { data: error ? null : created, error };
 }
 
 export async function updateSocialPost(
   id: string,
   updates: Partial<SocialPost>
 ): Promise<{ error: string | null }> {
-  if (!isSupabaseConfigured || !supabase) {
-    return { error: null };
-  }
-
-  const { error } = await supabase
-    .from('social_posts')
-    .update(updates)
-    .eq('id', id);
-
-  return { error: error?.message ?? null };
+  const current = await getAllSocialPosts();
+  const now = new Date().toISOString();
+  const next = current.map((item) =>
+    item.id === id ? { ...item, ...updates, updated_at: now } : item
+  );
+  return saveAllSocialPosts(next);
 }
 
 export async function deleteSocialPost(id: string): Promise<{ error: string | null }> {
-  if (!isSupabaseConfigured || !supabase) {
-    return { error: null };
-  }
-
-  const { error } = await supabase.from('social_posts').delete().eq('id', id);
-
-  return { error: error?.message ?? null };
+  const current = await getAllSocialPosts();
+  return saveAllSocialPosts(current.filter((item) => item.id !== id));
 }
 
 // ============================================================
@@ -521,47 +382,28 @@ export async function deleteSocialPost(id: string): Promise<{ error: string | nu
 
 export async function getSiteSettings(
   key: string,
-  language: 'en' | 'mr' = 'en'
+  _language: 'en' | 'mr' = 'en'
 ): Promise<Record<string, unknown> | null> {
-  if (!isSupabaseConfigured || !supabase) {
-    const settingsMap: Record<string, unknown> = mockSiteSettings;
-    return (settingsMap[key] as Record<string, unknown>) || null;
-  }
-
-  try {
-    const { data, error } = await supabase
-      .from('site_settings')
-      .select('value')
-      .eq('key', key)
-      .eq('language', language)
-      .single();
-
-    if (error || !data) {
-      const settingsMap: Record<string, unknown> = mockSiteSettings;
-      return (settingsMap[key] as Record<string, unknown>) || null;
-    }
-
-    return data.value as Record<string, unknown>;
-  } catch {
-    const settingsMap: Record<string, unknown> = mockSiteSettings;
-    return (settingsMap[key] as Record<string, unknown>) || null;
-  }
+  const safeDocKey = `site_settings_${key}`;
+  const remote = await fetchCmsDoc<Record<string, unknown>>(
+    safeDocKey,
+    `${STORAGE_KEYS.settingsPrefix}${key}`
+  );
+  if (remote) return remote;
+  const settingsMap: Record<string, unknown> = mockSiteSettings;
+  return (settingsMap[key] as Record<string, unknown>) || null;
 }
 
 export async function updateSiteSettings(
   key: string,
   value: Record<string, unknown>,
-  language: 'en' | 'mr' = 'en'
+  _language: 'en' | 'mr' = 'en'
 ): Promise<{ error: string | null }> {
-  if (!isSupabaseConfigured || !supabase) {
-    return { error: null };
-  }
-
-  const { error } = await supabase
-    .from('site_settings')
-    .upsert({ key, value, language }, { onConflict: 'key,language' });
-
-  return { error: error?.message ?? null };
+  return saveCmsDoc<Record<string, unknown>>(
+    `site_settings_${key}`,
+    value,
+    `${STORAGE_KEYS.settingsPrefix}${key}`
+  );
 }
 
 export interface LeaderProfile {
@@ -585,58 +427,38 @@ export async function getLeaderProfile(): Promise<LeaderProfile> {
     profile_image: mockSiteSettings.profile.profile_image || '/images/placeholder-profile.jpg',
   };
 
-  if (!isSupabaseConfigured || !supabase) {
-    return defaultProfile;
-  }
-
   try {
-    // 1. Fetch site_settings 'profile'
-    const { data: settingsRow } = await supabase
-      .from('site_settings')
-      .select('value')
-      .eq('key', 'profile')
-      .eq('language', 'en')
-      .maybeSingle();
+    const [settingsVal, sections] = await Promise.all([
+      getSiteSettings('profile'),
+      getAllHomepageSections(),
+    ]);
 
-    // 2. Fetch homepage_sections 'about_intro'
-    const { data: aboutIntroRow } = await supabase
-      .from('homepage_sections')
-      .select('image_url, title_en, title_mr, content_en, content_mr')
-      .eq('section_key', 'about_intro')
-      .maybeSingle();
+    const val = (settingsVal as Record<string, string>) || {};
+    const aboutIntro = sections.find((s) => s.section_key === 'about_intro');
 
-    const settingsVal = (settingsRow?.value as Record<string, string>) || {};
-
-    // Collect candidate images
-    const candidateImages = [
-      settingsVal.profile_image,
-      aboutIntroRow?.image_url,
-    ].filter(Boolean) as string[];
-
-    // Pick first non-empty, non-placeholder image
-    const customImage = candidateImages.find(
-      (img) => img && !img.includes('placeholder-profile')
-    );
-
+    const candidateImages = [val.profile_image, aboutIntro?.image_url].filter(Boolean) as string[];
+    const customImage = candidateImages.find((img) => img && !img.includes('placeholder-profile'));
     const resolvedImage =
-      customImage ||
-      settingsVal.profile_image ||
-      aboutIntroRow?.image_url ||
-      defaultProfile.profile_image;
+      customImage || val.profile_image || aboutIntro?.image_url || defaultProfile.profile_image;
 
-    const isPlaceholder = (str?: string) => !str || str.startsWith('[Placeholder') || str.startsWith('[प्लेसहोल्डर');
+    const isPlaceholder = (str?: string) =>
+      !str || str.startsWith('[Placeholder') || str.startsWith('[प्लेसहोल्डर');
 
     return {
-      name_en: !isPlaceholder(settingsVal.name_en) ? settingsVal.name_en : defaultProfile.name_en,
-      name_mr: !isPlaceholder(settingsVal.name_mr) ? settingsVal.name_mr : defaultProfile.name_mr,
-      title_en: !isPlaceholder(settingsVal.title_en) ? settingsVal.title_en : defaultProfile.title_en,
-      title_mr: !isPlaceholder(settingsVal.title_mr) ? settingsVal.title_mr : defaultProfile.title_mr,
-      bio_en: !isPlaceholder(settingsVal.bio_en)
-        ? settingsVal.bio_en
-        : (!isPlaceholder(aboutIntroRow?.content_en) ? aboutIntroRow?.content_en : defaultProfile.bio_en),
-      bio_mr: !isPlaceholder(settingsVal.bio_mr)
-        ? settingsVal.bio_mr
-        : (!isPlaceholder(aboutIntroRow?.content_mr) ? aboutIntroRow?.content_mr : defaultProfile.bio_mr),
+      name_en: !isPlaceholder(val.name_en) ? val.name_en : defaultProfile.name_en,
+      name_mr: !isPlaceholder(val.name_mr) ? val.name_mr : defaultProfile.name_mr,
+      title_en: !isPlaceholder(val.title_en) ? val.title_en : defaultProfile.title_en,
+      title_mr: !isPlaceholder(val.title_mr) ? val.title_mr : defaultProfile.title_mr,
+      bio_en: !isPlaceholder(val.bio_en)
+        ? val.bio_en
+        : !isPlaceholder(aboutIntro?.content_en ?? undefined)
+          ? (aboutIntro?.content_en as string)
+          : defaultProfile.bio_en,
+      bio_mr: !isPlaceholder(val.bio_mr)
+        ? val.bio_mr
+        : !isPlaceholder(aboutIntro?.content_mr ?? undefined)
+          ? (aboutIntro?.content_mr as string)
+          : defaultProfile.bio_mr,
       profile_image: resolvedImage || '/images/placeholder-profile.jpg',
     };
   } catch (err) {
@@ -646,182 +468,69 @@ export async function getLeaderProfile(): Promise<LeaderProfile> {
 }
 
 // ============================================================
-// File Upload
+// File Upload (Cloudflare KV via /api/banner-media + ObjectURL fallback)
 // ============================================================
 
 export async function uploadFile(
   file: File,
-  path: string
+  _path: string
 ): Promise<{ url: string | null; error: string | null }> {
-  if (!isSupabaseConfigured || !supabase) {
-    const mockUrl = URL.createObjectURL(file);
-    return { url: mockUrl, error: null };
+  const token = getAdminAuthToken();
+  if (token && token !== 'local-dev-token') {
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      const res = await fetch('/api/banner-media', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+        body: formData,
+      });
+      if (res.ok) {
+        const data = (await res.json()) as { url: string };
+        return { url: data.url, error: null };
+      }
+      if (res.status === 401) {
+        return { url: null, error: 'Admin session expired. Please sign in again.' };
+      }
+    } catch {
+      // fall back below in local Vite preview
+    }
   }
 
-  const fileExt = file.name.split('.').pop();
-  const fileName = `${path}/${Date.now()}.${fileExt}`;
-
-  const { error: uploadError } = await supabase.storage
-    .from('media')
-    .upload(fileName, file);
-
-  if (uploadError) {
-    return { url: null, error: uploadError.message };
-  }
-
-  const { data } = supabase.storage.from('media').getPublicUrl(fileName);
-
-  return { url: data.publicUrl, error: null };
+  return { url: URL.createObjectURL(file), error: null };
 }
 
 // ============================================================
 // Page Data APIs (About, Public Work, Contact, Privacy)
 // ============================================================
-import {
-  AboutPageData,
-  AboutHeroData,
-  AboutChapterItem,
-  AboutValueItem,
-  AboutMilestoneItem,
-  AboutBottomCtaData,
-  PublicWorkPageData,
-  PublicWorkItem,
-  ContactPageData,
-  OfficeLocation,
-  PrivacyPageData,
-  PrivacySectionItem,
-  DEFAULT_ABOUT_PAGE_DATA,
-  DEFAULT_PUBLIC_WORK_PAGE_DATA,
-  DEFAULT_CONTACT_PAGE_DATA,
-  DEFAULT_PRIVACY_PAGE_DATA,
-} from '@/lib/pageDataDefaults';
-
-export type {
-  AboutPageData,
-  AboutHeroData,
-  AboutChapterItem,
-  AboutValueItem,
-  AboutMilestoneItem,
-  AboutBottomCtaData,
-  PublicWorkPageData,
-  PublicWorkItem,
-  ContactPageData,
-  OfficeLocation,
-  PrivacyPageData,
-  PrivacySectionItem,
-};
-
-const STORAGE_KEYS = {
-  about: 'bb_page_data_about_v1',
-  publicWork: 'bb_page_data_public_work_v2',
-  contact: 'bb_page_data_contact_v1',
-  privacy: 'bb_page_data_privacy_v1',
-};
 
 // 1. About Page Data
 export async function getAboutPageData(): Promise<AboutPageData> {
-  // Check local cache first
-  if (typeof window !== 'undefined') {
-    try {
-      const local = localStorage.getItem(STORAGE_KEYS.about);
-      if (local) {
-        const parsed = JSON.parse(local);
-        if (parsed && parsed.hero) {
-          return { ...DEFAULT_ABOUT_PAGE_DATA, ...parsed };
-        }
-      }
-    } catch {
-      // ignore
-    }
+  const remote = await fetchCmsDoc<Partial<AboutPageData>>('about_page', STORAGE_KEYS.about);
+  if (remote && remote.hero) {
+    return { ...DEFAULT_ABOUT_PAGE_DATA, ...remote };
   }
-
-  if (!isSupabaseConfigured || !supabase) {
-    return DEFAULT_ABOUT_PAGE_DATA;
-  }
-
-  try {
-    const { data, error } = await supabase
-      .from('site_settings')
-      .select('value')
-      .eq('key', 'about_page')
-      .eq('language', 'en')
-      .maybeSingle();
-
-    if (error || !data || !data.value) {
-      return DEFAULT_ABOUT_PAGE_DATA;
-    }
-
-    const merged = { ...DEFAULT_ABOUT_PAGE_DATA, ...(data.value as Partial<AboutPageData>) };
-    if (typeof window !== 'undefined') {
-      try {
-        localStorage.setItem(STORAGE_KEYS.about, JSON.stringify(merged));
-      } catch {
-        // ignore
-      }
-    }
-    return merged;
-  } catch (err) {
-    console.error('Error fetching about page data:', err);
-    return DEFAULT_ABOUT_PAGE_DATA;
-  }
+  return DEFAULT_ABOUT_PAGE_DATA;
 }
 
 export async function updateAboutPageData(
   data: AboutPageData
 ): Promise<{ error: string | null }> {
-  // Store locally for instant UI update
-  if (typeof window !== 'undefined') {
-    try {
-      localStorage.setItem(STORAGE_KEYS.about, JSON.stringify(data));
-    } catch {
-      // ignore
-    }
-  }
+  const res = await saveCmsDoc<AboutPageData>('about_page', data, STORAGE_KEYS.about);
+  if (res.error) return res;
 
-  if (!isSupabaseConfigured || !supabase) {
-    return { error: null };
-  }
+  // Keep leader profile settings synced as well
+  await updateSiteSettings('profile', {
+    name_en: data.hero.name_en,
+    name_mr: data.hero.name_mr,
+    title_en: data.hero.title_en,
+    title_mr: data.hero.title_mr,
+    bio_en: data.hero.bio_summary_en,
+    bio_mr: data.hero.bio_summary_mr,
+    profile_image: data.hero.profile_image,
+  });
 
-  try {
-    // 1. Update about_page in site_settings
-    const { error } = await supabase
-      .from('site_settings')
-      .upsert(
-        {
-          key: 'about_page',
-          value: data as unknown as Record<string, unknown>,
-          language: 'en',
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: 'key,language' }
-      );
-
-    if (error) throw error;
-
-    // 2. Also keep leader profile in sync
-    await supabase.from('site_settings').upsert(
-      {
-        key: 'profile',
-        value: {
-          name_en: data.hero.name_en,
-          name_mr: data.hero.name_mr,
-          title_en: data.hero.title_en,
-          title_mr: data.hero.title_mr,
-          bio_en: data.hero.bio_summary_en,
-          bio_mr: data.hero.bio_summary_mr,
-          profile_image: data.hero.profile_image,
-        },
-        language: 'en',
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: 'key,language' }
-    );
-
-    return { error: null };
-  } catch (err: any) {
-    console.error('Error updating about page data:', err);
-    return { error: err?.message || 'Failed to save about page' };
-  }
+  return { error: null };
 }
 
 // 2. Public Work Page Data
@@ -835,17 +544,22 @@ function mergeInitiativesWithDefaults(
   const merged: PublicWorkItem[] = [];
   const handledIds = new Set<string>();
 
-  // Keep defaults in canonical order, preserving any admin updates
   for (const defItem of DEFAULT_PUBLIC_WORK_PAGE_DATA.initiatives) {
     if (existingMap.has(defItem.id)) {
-      merged.push({ ...defItem, ...existingMap.get(defItem.id)! });
+      const existing = existingMap.get(defItem.id)!;
+      const useDefaultImage =
+        !existing.image_url || existing.image_url.includes('placeholder-work');
+      merged.push({
+        ...defItem,
+        ...existing,
+        image_url: useDefaultImage ? defItem.image_url : existing.image_url,
+      });
     } else {
       merged.push(defItem);
     }
     handledIds.add(defItem.id);
   }
 
-  // Preserve any additional initiatives created by admin
   for (const item of initiatives) {
     if (!handledIds.has(item.id)) {
       merged.push(item);
@@ -856,16 +570,111 @@ function mergeInitiativesWithDefaults(
 }
 
 export async function getPublicWorkPageData(): Promise<PublicWorkPageData> {
+  const remote = await fetchCmsDoc<Partial<PublicWorkPageData>>(
+    'public_work',
+    STORAGE_KEYS.publicWork
+  );
+  if (remote && Array.isArray(remote.initiatives)) {
+    return {
+      ...DEFAULT_PUBLIC_WORK_PAGE_DATA,
+      ...remote,
+      initiatives: mergeInitiativesWithDefaults(remote.initiatives),
+    };
+  }
+  return DEFAULT_PUBLIC_WORK_PAGE_DATA;
+}
+
+export async function updatePublicWorkPageData(
+  data: PublicWorkPageData
+): Promise<{ error: string | null }> {
+  return saveCmsDoc<PublicWorkPageData>('public_work', data, STORAGE_KEYS.publicWork);
+}
+
+// 3. Contact Page Data
+export async function getContactPageData(): Promise<ContactPageData> {
+  const remote = await fetchCmsDoc<Partial<ContactPageData>>(
+    'contact_page',
+    STORAGE_KEYS.contact
+  );
+  if (remote && Array.isArray(remote.offices)) {
+    return { ...DEFAULT_CONTACT_PAGE_DATA, ...remote };
+  }
+  return DEFAULT_CONTACT_PAGE_DATA;
+}
+
+export async function updateContactPageData(
+  data: ContactPageData
+): Promise<{ error: string | null }> {
+  const res = await saveCmsDoc<ContactPageData>('contact_page', data, STORAGE_KEYS.contact);
+  if (res.error) return res;
+
+  const primaryOffice = data.offices.find((o) => o.is_primary) || data.offices[0];
+  if (primaryOffice) {
+    await updateSiteSettings('contact', {
+      office_address_en: primaryOffice.address_en,
+      office_address_mr: primaryOffice.address_mr,
+      phone: primaryOffice.phone,
+      email: primaryOffice.email,
+    });
+  }
+
+  return { error: null };
+}
+
+// 4. Privacy Page Data
+export async function getPrivacyPageData(): Promise<PrivacyPageData> {
+  const remote = await fetchCmsDoc<Partial<PrivacyPageData>>(
+    'privacy_page',
+    STORAGE_KEYS.privacy
+  );
+  if (remote && Array.isArray(remote.sections)) {
+    return { ...DEFAULT_PRIVACY_PAGE_DATA, ...remote };
+  }
+  return DEFAULT_PRIVACY_PAGE_DATA;
+}
+
+export async function updatePrivacyPageData(
+  data: PrivacyPageData
+): Promise<{ error: string | null }> {
+  return saveCmsDoc<PrivacyPageData>('privacy_page', data, STORAGE_KEYS.privacy);
+}
+
+// 5. Banner HD Photos Data (Cloudflare D1 via /api/banner-hd-photos + localStorage fallback)
+export async function getBannerHdPhotosData(): Promise<BannerHdPhotosData> {
+  try {
+    const res = await fetch('/api/banner-hd-photos', { cache: 'no-store' });
+    if (res.ok) {
+      const apiData = (await res.json()) as Partial<BannerHdPhotosData>;
+      if (apiData && Array.isArray(apiData.items)) {
+        const merged: BannerHdPhotosData = {
+          ...DEFAULT_BANNER_HD_PHOTOS_DATA,
+          ...apiData,
+          items: apiData.items,
+        };
+        if (typeof window !== 'undefined') {
+          try {
+            localStorage.setItem(STORAGE_KEYS.bannerHdPhotos, JSON.stringify(merged));
+          } catch {
+            // ignore
+          }
+        }
+        return merged;
+      }
+    }
+  } catch {
+    // API unavailable (e.g. local vite dev); fall back below
+  }
+
   if (typeof window !== 'undefined') {
     try {
-      const local = localStorage.getItem(STORAGE_KEYS.publicWork);
+      const local = localStorage.getItem(STORAGE_KEYS.bannerHdPhotos);
       if (local) {
-        const parsed = JSON.parse(local);
-        if (parsed && Array.isArray(parsed.initiatives)) {
+        const parsed = JSON.parse(local) as Partial<BannerHdPhotosData>;
+        if (parsed && Array.isArray(parsed.items)) {
           return {
-            ...DEFAULT_PUBLIC_WORK_PAGE_DATA,
+            ...DEFAULT_BANNER_HD_PHOTOS_DATA,
             ...parsed,
-            initiatives: mergeInitiativesWithDefaults(parsed.initiatives),
+            items: parsed.items,
           };
         }
       }
@@ -874,256 +683,102 @@ export async function getPublicWorkPageData(): Promise<PublicWorkPageData> {
     }
   }
 
-  if (!isSupabaseConfigured || !supabase) {
-    return DEFAULT_PUBLIC_WORK_PAGE_DATA;
-  }
-
-  try {
-    const { data, error } = await supabase
-      .from('site_settings')
-      .select('value')
-      .eq('key', 'public_work')
-      .eq('language', 'en')
-      .maybeSingle();
-
-    if (error || !data || !data.value) {
-      return DEFAULT_PUBLIC_WORK_PAGE_DATA;
-    }
-
-    const valueObj = data.value as Partial<PublicWorkPageData>;
-    const merged: PublicWorkPageData = {
-      ...DEFAULT_PUBLIC_WORK_PAGE_DATA,
-      ...valueObj,
-      initiatives: mergeInitiativesWithDefaults(valueObj.initiatives),
-    };
-    if (typeof window !== 'undefined') {
-      try {
-        localStorage.setItem(STORAGE_KEYS.publicWork, JSON.stringify(merged));
-      } catch {
-        // ignore
-      }
-    }
-    return merged;
-  } catch (err) {
-    console.error('Error fetching public work page data:', err);
-    return DEFAULT_PUBLIC_WORK_PAGE_DATA;
-  }
+  return DEFAULT_BANNER_HD_PHOTOS_DATA;
 }
 
-export async function updatePublicWorkPageData(
-  data: PublicWorkPageData
+export async function addBannerHdPhotoItem(
+  item: BannerHdPhotoItem
+): Promise<{ item?: BannerHdPhotoItem; error: string | null }> {
+  const token = getAdminAuthToken();
+  try {
+    const res = await fetch('/api/banner-hd-photos', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify(item),
+    });
+
+    if (res.ok) {
+      const body = (await res.json()) as { item: BannerHdPhotoItem };
+      const fresh = await getBannerHdPhotosData();
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('bb-banner-hd-updated', { detail: fresh }));
+      }
+      return { item: body.item, error: null };
+    }
+
+    if (res.status === 401) {
+      return { error: 'Admin session expired. Please log out and sign in again to save to database.' };
+    }
+
+    if (res.status !== 404 && res.status !== 405) {
+      const errBody = (await res.json().catch(() => null)) as { error?: string } | null;
+      return { error: errBody?.error || 'Failed to save photo to database.' };
+    }
+  } catch {
+    // /api unavailable in local vite dev; fall back to localStorage below
+  }
+
+  const current = await getBannerHdPhotosData();
+  const nextData: BannerHdPhotosData = {
+    ...current,
+    items: [item, ...current.items],
+  };
+  const { error } = await updateBannerHdPhotosData(nextData);
+  return { item, error };
+}
+
+export async function deleteBannerHdPhotoItem(id: string): Promise<{ error: string | null }> {
+  const token = getAdminAuthToken();
+  try {
+    const res = await fetch(`/api/banner-hd-photos?id=${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      headers: {
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+    });
+
+    if (res.ok) {
+      const fresh = await getBannerHdPhotosData();
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('bb-banner-hd-updated', { detail: fresh }));
+      }
+      return { error: null };
+    }
+
+    if (res.status === 401) {
+      return { error: 'Admin session expired. Please log out and sign in again to delete from database.' };
+    }
+
+    if (res.status !== 404 && res.status !== 405) {
+      const errBody = (await res.json().catch(() => null)) as { error?: string } | null;
+      return { error: errBody?.error || 'Failed to delete photo from database.' };
+    }
+  } catch {
+    // /api unavailable in local vite dev; fall back to localStorage below
+  }
+
+  const current = await getBannerHdPhotosData();
+  const nextData: BannerHdPhotosData = {
+    ...current,
+    items: current.items.filter((i) => i.id !== id),
+  };
+  return updateBannerHdPhotosData(nextData);
+}
+
+export async function updateBannerHdPhotosData(
+  data: BannerHdPhotosData
 ): Promise<{ error: string | null }> {
   if (typeof window !== 'undefined') {
     try {
-      localStorage.setItem(STORAGE_KEYS.publicWork, JSON.stringify(data));
+      localStorage.setItem(STORAGE_KEYS.bannerHdPhotos, JSON.stringify(data));
+      window.dispatchEvent(new CustomEvent('bb-banner-hd-updated', { detail: data }));
     } catch {
-      // ignore
+      return { error: 'Browser storage limit reached. Try removing older custom uploads or using smaller files.' };
     }
   }
 
-  if (!isSupabaseConfigured || !supabase) {
-    return { error: null };
-  }
-
-  try {
-    const { error } = await supabase
-      .from('site_settings')
-      .upsert(
-        {
-          key: 'public_work',
-          value: data as unknown as Record<string, unknown>,
-          language: 'en',
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: 'key,language' }
-      );
-
-    return { error: error?.message ?? null };
-  } catch (err: any) {
-    console.error('Error updating public work page data:', err);
-    return { error: err?.message || 'Failed to save public work page' };
-  }
-}
-
-// 3. Contact Page Data
-export async function getContactPageData(): Promise<ContactPageData> {
-  if (typeof window !== 'undefined') {
-    try {
-      const local = localStorage.getItem(STORAGE_KEYS.contact);
-      if (local) {
-        const parsed = JSON.parse(local);
-        if (parsed && Array.isArray(parsed.offices)) {
-          return { ...DEFAULT_CONTACT_PAGE_DATA, ...parsed };
-        }
-      }
-    } catch {
-      // ignore
-    }
-  }
-
-  if (!isSupabaseConfigured || !supabase) {
-    return DEFAULT_CONTACT_PAGE_DATA;
-  }
-
-  try {
-    const { data, error } = await supabase
-      .from('site_settings')
-      .select('value')
-      .eq('key', 'contact_page')
-      .eq('language', 'en')
-      .maybeSingle();
-
-    if (error || !data || !data.value) {
-      return DEFAULT_CONTACT_PAGE_DATA;
-    }
-
-    const merged = { ...DEFAULT_CONTACT_PAGE_DATA, ...(data.value as Partial<ContactPageData>) };
-    if (typeof window !== 'undefined') {
-      try {
-        localStorage.setItem(STORAGE_KEYS.contact, JSON.stringify(merged));
-      } catch {
-        // ignore
-      }
-    }
-    return merged;
-  } catch (err) {
-    console.error('Error fetching contact page data:', err);
-    return DEFAULT_CONTACT_PAGE_DATA;
-  }
-}
-
-export async function updateContactPageData(
-  data: ContactPageData
-): Promise<{ error: string | null }> {
-  if (typeof window !== 'undefined') {
-    try {
-      localStorage.setItem(STORAGE_KEYS.contact, JSON.stringify(data));
-    } catch {
-      // ignore
-    }
-  }
-
-  if (!isSupabaseConfigured || !supabase) {
-    return { error: null };
-  }
-
-  try {
-    const { error } = await supabase
-      .from('site_settings')
-      .upsert(
-        {
-          key: 'contact_page',
-          value: data as unknown as Record<string, unknown>,
-          language: 'en',
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: 'key,language' }
-      );
-
-    // Keep primary office address synced in `contact` key
-    const primaryOffice = data.offices.find((o) => o.is_primary) || data.offices[0];
-    if (primaryOffice) {
-      await supabase.from('site_settings').upsert(
-        {
-          key: 'contact',
-          value: {
-            office_address_en: primaryOffice.address_en,
-            office_address_mr: primaryOffice.address_mr,
-            phone: primaryOffice.phone,
-            email: primaryOffice.email,
-          },
-          language: 'en',
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: 'key,language' }
-      );
-    }
-
-    return { error: error?.message ?? null };
-  } catch (err: any) {
-    console.error('Error updating contact page data:', err);
-    return { error: err?.message || 'Failed to save contact page' };
-  }
-}
-
-// 4. Privacy Page Data
-export async function getPrivacyPageData(): Promise<PrivacyPageData> {
-  if (typeof window !== 'undefined') {
-    try {
-      const local = localStorage.getItem(STORAGE_KEYS.privacy);
-      if (local) {
-        const parsed = JSON.parse(local);
-        if (parsed && Array.isArray(parsed.sections)) {
-          return { ...DEFAULT_PRIVACY_PAGE_DATA, ...parsed };
-        }
-      }
-    } catch {
-      // ignore
-    }
-  }
-
-  if (!isSupabaseConfigured || !supabase) {
-    return DEFAULT_PRIVACY_PAGE_DATA;
-  }
-
-  try {
-    const { data, error } = await supabase
-      .from('site_settings')
-      .select('value')
-      .eq('key', 'privacy_page')
-      .eq('language', 'en')
-      .maybeSingle();
-
-    if (error || !data || !data.value) {
-      return DEFAULT_PRIVACY_PAGE_DATA;
-    }
-
-    const merged = { ...DEFAULT_PRIVACY_PAGE_DATA, ...(data.value as Partial<PrivacyPageData>) };
-    if (typeof window !== 'undefined') {
-      try {
-        localStorage.setItem(STORAGE_KEYS.privacy, JSON.stringify(merged));
-      } catch {
-        // ignore
-      }
-    }
-    return merged;
-  } catch (err) {
-    console.error('Error fetching privacy page data:', err);
-    return DEFAULT_PRIVACY_PAGE_DATA;
-  }
-}
-
-export async function updatePrivacyPageData(
-  data: PrivacyPageData
-): Promise<{ error: string | null }> {
-  if (typeof window !== 'undefined') {
-    try {
-      localStorage.setItem(STORAGE_KEYS.privacy, JSON.stringify(data));
-    } catch {
-      // ignore
-    }
-  }
-
-  if (!isSupabaseConfigured || !supabase) {
-    return { error: null };
-  }
-
-  try {
-    const { error } = await supabase
-      .from('site_settings')
-      .upsert(
-        {
-          key: 'privacy_page',
-          value: data as unknown as Record<string, unknown>,
-          language: 'en',
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: 'key,language' }
-      );
-
-    return { error: error?.message ?? null };
-  } catch (err: any) {
-    console.error('Error updating privacy page data:', err);
-    return { error: err?.message || 'Failed to save privacy page' };
-  }
+  return { error: null };
 }

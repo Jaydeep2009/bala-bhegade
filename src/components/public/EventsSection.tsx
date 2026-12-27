@@ -91,7 +91,7 @@ export function EventsSection() {
               <motion.div
                 key={event.id}
                 variants={cardVariants}
-                className={`group relative bg-white rounded-2xl border border-charcoal-200/90 p-6 sm:p-7 shadow-xs hover:shadow-2xl hover:border-saffron-300 transition-all duration-300 ease-out flex flex-col justify-between ${
+                className={`group relative bg-white rounded-2xl border border-charcoal-200/90 border-t-4 border-t-green-500 p-6 sm:p-7 shadow-xs hover:shadow-2xl hover:border-green-400 transition-all duration-300 ease-out flex flex-col justify-between ${
                   isPast
                     ? 'opacity-75 grayscale-[25%] bg-charcoal-50/50 hover:-translate-y-1'
                     : 'hover:-translate-y-2'
@@ -169,7 +169,7 @@ export function EventsSection() {
         <div className="text-center">
           <Link
             to="/events"
-            className="btn-primary"
+            className="btn-green"
           >
             <span>{isMarathi ? 'सर्व कार्यक्रम व दौरे पहा' : 'View All Public Events & Engagements'}</span>
             <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />

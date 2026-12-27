@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { ImageOff } from 'lucide-react';
 
 export interface OptimizedImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
@@ -27,13 +27,20 @@ export const OptimizedImage: React.FC<OptimizedImageProps> = ({
   onError,
   ...rest
 }) => {
+  const imgRef = useRef<HTMLImageElement | null>(null);
   const [isLoaded, setIsLoaded] = useState(false);
   const [hasError, setHasError] = useState(!src);
 
-  // Reset state if src changes
+  // Sync load state on src change, handling already-cached images immediately
   useEffect(() => {
-    setIsLoaded(false);
-    setHasError(!src);
+    const img = imgRef.current;
+    if (src && img && img.complete && img.naturalWidth > 0) {
+      setIsLoaded(true);
+      setHasError(false);
+    } else {
+      setIsLoaded(false);
+      setHasError(!src);
+    }
   }, [src]);
 
   // Determine aspectRatio style or class
@@ -94,6 +101,7 @@ export const OptimizedImage: React.FC<OptimizedImageProps> = ({
       ) : (
         /* The actual image */
         <img
+          ref={imgRef}
           src={src}
           alt={alt}
           loading={loading}

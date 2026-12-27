@@ -160,11 +160,9 @@ export function PublicWorkSection({ section }: PublicWorkSectionProps) {
           viewport={{ once: true, margin: '-60px' }}
           className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-14"
         >
-          {items.map((item) => {
+          {items.map((item, idx) => {
             const Icon = item.icon;
-            const itemTitle = isMarathi ? item.title_mr : item.title_en;
-            const itemDesc = isMarathi ? item.desc_mr : item.desc_en;
-            const itemStats = isMarathi ? item.stats_mr : item.stats_en;
+            const isGreen = idx % 2 === 1;
 
             return (
               <motion.div
@@ -174,21 +172,39 @@ export function PublicWorkSection({ section }: PublicWorkSectionProps) {
               >
                 <Link
                   to="/public-work"
-                  className="group relative bg-white rounded-2xl border border-charcoal-200/90 border-t-4 border-t-saffron-500 p-8 shadow-sm hover:shadow-2xl hover:border-saffron-400/80 hover:-translate-y-2 transition-all duration-300 flex flex-col justify-between h-full block"
+                  className={`group relative bg-white rounded-2xl border border-charcoal-200/90 border-t-4 ${
+                    isGreen
+                      ? 'border-t-green-500 hover:border-green-400/80'
+                      : 'border-t-saffron-500 hover:border-saffron-400/80'
+                  } p-8 shadow-sm hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 flex flex-col justify-between h-full block`}
                 >
                   <div>
                     {/* Icon Area */}
-                    <div className="w-14 h-14 rounded-xl bg-saffron-50 text-saffron-600 flex items-center justify-center mb-6 group-hover:bg-saffron-500 group-hover:text-white transition-all duration-300 shadow-xs group-hover:scale-110 group-hover:shadow-md group-hover:shadow-saffron-500/25">
+                    <div
+                      className={`w-14 h-14 rounded-xl flex items-center justify-center mb-6 transition-all duration-300 shadow-xs group-hover:scale-110 group-hover:shadow-md ${
+                        isGreen
+                          ? 'bg-green-50 text-green-700 group-hover:bg-green-500 group-hover:text-white group-hover:shadow-green-500/25'
+                          : 'bg-saffron-50 text-saffron-600 group-hover:bg-saffron-500 group-hover:text-white group-hover:shadow-saffron-500/25'
+                      }`}
+                    >
                       <Icon className="w-7 h-7 transition-transform duration-300" />
                     </div>
 
-                    {/* Tag / Category (Indian Green Accent) */}
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-green-700 block mb-2 font-mono">
-                      {itemStats}
+                    {/* Tag / Category */}
+                    <span
+                      className={`text-[11px] font-semibold uppercase tracking-wider block mb-2 font-mono ${
+                        isGreen ? 'text-saffron-700' : 'text-green-700'
+                      }`}
+                    >
+                      {isMarathi ? item.stats_mr : item.stats_en}
                     </span>
 
                     {/* Title */}
-                    <h3 className="font-heading font-bold text-xl sm:text-2xl text-charcoal-900 mb-3 group-hover:text-saffron-600 transition-colors">
+                    <h3
+                      className={`font-heading font-bold text-xl sm:text-2xl text-charcoal-900 mb-3 transition-colors ${
+                        isGreen ? 'group-hover:text-green-700' : 'group-hover:text-saffron-600'
+                      }`}
+                    >
                       <AutoTranslate en={item.title_en} mr={item.title_mr} />
                     </h3>
 
@@ -199,8 +215,12 @@ export function PublicWorkSection({ section }: PublicWorkSectionProps) {
                   </div>
 
                   {/* Card Footer Link */}
-                  <div className="mt-8 pt-4 border-t border-charcoal-100 flex items-center justify-between text-saffron-600 font-semibold text-sm">
-                    <span className="group-hover:text-saffron-700 transition-colors">
+                  <div
+                    className={`mt-8 pt-4 border-t border-charcoal-100 flex items-center justify-between font-semibold text-sm ${
+                      isGreen ? 'text-green-700' : 'text-saffron-600'
+                    }`}
+                  >
+                    <span className="transition-colors">
                       {isMarathi ? 'तपशील पहा' : 'Learn more'}
                     </span>
                     <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-2" />

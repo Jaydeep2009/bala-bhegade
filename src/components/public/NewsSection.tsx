@@ -105,15 +105,15 @@ export function NewsSection() {
                 to={`/news/${featured.slug}`}
                 className="group block h-full bg-white rounded-2xl border border-charcoal-200/90 overflow-hidden shadow-sm hover:shadow-2xl hover:border-saffron-300 hover:-translate-y-2 transition-all duration-300"
               >
-                <div className="relative aspect-[16/9] overflow-hidden bg-charcoal-100">
+                <div className="relative aspect-[3/2] overflow-hidden bg-charcoal-100">
                   <motion.img
                     initial={{ scale: 1.06 }}
                     whileInView={{ scale: 1.0 }}
                     viewport={{ once: true }}
                     transition={{ duration: 1.1, ease: cinematicEase }}
-                    src={featured.cover_image_url || '/images/placeholder-news-1.jpg'}
+                    src={featured.cover_image_url || '/images/curated/news/01-community-gathering.jpg'}
                     alt={isMarathi ? featured.title_mr : featured.title_en}
-                    className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500 ease-out"
+                    className="w-full h-full object-cover object-[center_20%] group-hover:scale-[1.04] transition-transform duration-500 ease-out"
                     onError={(e) => {
                       const target = e.currentTarget;
                       target.style.display = 'none';
@@ -169,15 +169,15 @@ export function NewsSection() {
                   to={`/news/${article.slug}`}
                   className="group flex flex-col sm:flex-row lg:flex-col bg-white rounded-xl border border-charcoal-200/90 overflow-hidden shadow-sm hover:shadow-xl hover:border-saffron-300 hover:-translate-y-1.5 transition-all duration-300 h-full"
                 >
-                  <div className="relative aspect-[16/9] sm:w-48 lg:w-full overflow-hidden bg-charcoal-100 flex-shrink-0">
+                  <div className="relative aspect-[3/2] sm:w-52 lg:w-full overflow-hidden bg-charcoal-100 flex-shrink-0">
                     <motion.img
                       initial={{ scale: 1.05 }}
                       whileInView={{ scale: 1.0 }}
                       viewport={{ once: true }}
                       transition={{ duration: 1, ease: cinematicEase }}
-                      src={article.cover_image_url || '/images/placeholder-news.jpg'}
+                      src={article.cover_image_url || '/images/curated/news/01-community-gathering.jpg'}
                       alt={isMarathi ? article.title_mr : article.title_en}
-                      className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500 ease-out"
+                      className="w-full h-full object-cover object-[center_20%] group-hover:scale-[1.04] transition-transform duration-500 ease-out"
                       onError={(e) => {
                         const target = e.currentTarget;
                         target.style.display = 'none';
@@ -190,7 +190,7 @@ export function NewsSection() {
                       }}
                     />
                     <div className="absolute top-2.5 left-2.5">
-                      <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/95 text-saffron-700 border border-saffron-200 backdrop-blur-sm">
+                      <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/95 text-green-700 border border-green-200 backdrop-blur-sm">
                         {formatCategory(article.category)}
                       </span>
                     </div>
@@ -230,7 +230,7 @@ export function NewsSection() {
         <div className="text-center">
           <Link
             to="/news"
-            className="group btn-secondary"
+            className="group btn-green"
           >
             <span>{isMarathi ? 'सर्व बातम्या व प्रसिद्धीपत्रके पहा' : 'View All News & Press Releases'}</span>
             <ArrowRight className="w-4 h-4 ml-2 transition-transform duration-200 group-hover:translate-x-1" />

@@ -14,6 +14,7 @@ import PublicWorkSection from '@/components/public/PublicWorkSection';
 import NewsSection from '@/components/public/NewsSection';
 import EventsSection from '@/components/public/EventsSection';
 import GallerySection from '@/components/public/GallerySection';
+import BannerHdPhotosSection from '@/components/public/BannerHdPhotosSection';
 import InstagramSection from '@/components/public/InstagramSection';
 import ContactSection from '@/components/public/ContactSection';
 
@@ -29,6 +30,7 @@ const sectionComponentMap: Record<string, React.ComponentType<SectionComponentPr
   news: NewsSection,
   events: EventsSection,
   gallery: GallerySection,
+  banner_hd_photos: BannerHdPhotosSection,
   instagram: InstagramSection,
   contact: ContactSection,
 };

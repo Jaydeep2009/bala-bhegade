@@ -6,6 +6,7 @@ import { mockSocialPosts, mockSiteSettings } from '@/lib/mock-data';
 import { getFeaturedSocialPosts } from '@/lib/api';
 import type { SocialPost } from '@/types/database';
 import SectionHeading from '@/components/ui/SectionHeading';
+import LotusIcon from '@/components/ui/LotusIcon';
 
 const cardVariants = {
   hidden: { opacity: 0, y: 35 },
@@ -29,7 +30,7 @@ function InstagramCardItem({ post, instagramUrl }: { post: SocialPost; instagram
       target="_blank"
       rel="noopener noreferrer"
       variants={cardVariants}
-      className="group relative aspect-square rounded-2xl overflow-hidden bg-white border border-charcoal-200/90 shadow-xs hover:shadow-2xl hover:border-saffron-400 hover:-translate-y-2 transition-all duration-400 ease-out block"
+      className="group relative aspect-[4/3] rounded-2xl overflow-hidden bg-white border border-charcoal-200/90 shadow-xs hover:shadow-2xl hover:border-saffron-400 hover:-translate-y-2 transition-all duration-400 ease-out block"
     >
       {/* Image or Styled Placeholder Card with Micro-Zoom */}
       {hasThumbnail ? (
@@ -37,7 +38,7 @@ function InstagramCardItem({ post, instagramUrl }: { post: SocialPost; instagram
           <img
             src={post.thumbnail_url || ''}
             alt={caption || 'Instagram post'}
-            className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700 ease-out"
+            className="w-full h-full object-cover object-[center_20%] group-hover:scale-108 transition-transform duration-700 ease-out"
             onError={(e) => {
               const target = e.currentTarget;
               target.style.display = 'none';
@@ -166,17 +167,17 @@ export function InstagramSection() {
             </motion.h2>
           </div>
 
-          {/* Tri-color Accent line */}
+          {/* BJP Orange & Green Lotus Accent line */}
           <motion.div
             initial={{ scaleX: 0 }}
             whileInView={{ scaleX: 1 }}
             viewport={{ once: true }}
             transition={{ duration: 0.7, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="flex items-center justify-center gap-1.5 mt-4"
+            className="flex items-center justify-center gap-2 mt-4"
           >
             <div className="w-12 h-1 rounded-full bg-saffron-500" />
-            <div className="w-3 h-1 rounded-full bg-charcoal-300" />
-            <div className="w-3 h-1 rounded-full bg-green-600" />
+            <LotusIcon variant="bjp" className="w-7 h-7 flex-shrink-0" />
+            <div className="w-12 h-1 rounded-full bg-green-500" />
           </motion.div>
 
           <motion.p

@@ -232,12 +232,20 @@ export default function NewsArticlePage() {
           </div>
         </div>
 
-        {/* Cover Image */}
-        <div className="relative aspect-[16/9] sm:aspect-[21/9] rounded-2xl overflow-hidden shadow-lg mb-10 bg-charcoal-100">
+        {/* Cover Image (Uncropped full-frame presentation) */}
+        <div className="relative aspect-[3/2] sm:aspect-[16/10] max-h-[540px] rounded-2xl overflow-hidden shadow-lg mb-10 bg-charcoal-950">
+          <img
+            src={article.cover_image_url || '/images/curated/news/01-community-gathering.jpg'}
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 w-full h-full object-cover scale-110 blur-2xl opacity-45"
+          />
           <OptimizedImage
-            src={article.cover_image_url || '/images/placeholder-news-1.jpg'}
+            src={article.cover_image_url || '/images/curated/news/01-community-gathering.jpg'}
             alt={title}
-            className="w-full h-full object-cover"
+            objectFit="contain"
+            containerClassName="relative z-10 w-full h-full"
+            className="w-full h-full object-contain"
           />
         </div>
 

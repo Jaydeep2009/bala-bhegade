@@ -1,0 +1,12 @@
+name = "bala-bhegade"
+pages_build_output_dir = "dist"
+compatibility_date = "2024-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "bala-bhegade-db"
+database_id = "701b2702-e3fd-4897-b727-7bdbe08d09aa"
+
+[[kv_namespaces]]
+binding = "BANNER_MEDIA"
+id = "06c93a120ef44eb4a5d6a20d374b1946"

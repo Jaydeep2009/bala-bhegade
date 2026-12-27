@@ -20,8 +20,7 @@ import {
   Link as LinkIcon,
 } from 'lucide-react';
 import { mockSocialPosts } from '@/lib/mock-data';
-import { isSupabaseConfigured, supabase } from '@/lib/supabase';
-import { isValidUuid, getAllSocialPosts } from '@/lib/api';
+import { getAllSocialPosts, saveAllSocialPosts } from '@/lib/api';
 import type { SocialPost } from '@/types/database';
 import ImageUpload from '@/components/ui/ImageUpload';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
@@ -59,43 +58,48 @@ export const AdminInstagram: React.FC = () => {
   };
 
   // Reordering
-  const handleMoveUp = (index: number) => {
+  const handleMoveUp = async (index: number) => {
     if (index === 0) return;
-    setPosts((prev) => {
-      const next = [...prev];
-      const temp = next[index - 1];
-      next[index - 1] = next[index];
-      next[index] = temp;
-      return next.map((p, idx) => ({ ...p, display_order: idx }));
-    });
+    const next = [...posts];
+    const temp = next[index - 1];
+    next[index - 1] = next[index];
+    next[index] = temp;
+    const reordered = next.map((p, idx) => ({ ...p, display_order: idx }));
+    setPosts(reordered);
+    const { error } = await saveAllSocialPosts(reordered);
+    if (error) {
+      showNotification(`Database update error: ${error}`);
+      return;
+    }
     showNotification('Post position updated');
   };
 
-  const handleMoveDown = (index: number) => {
+  const handleMoveDown = async (index: number) => {
     if (index === posts.length - 1) return;
-    setPosts((prev) => {
-      const next = [...prev];
-      const temp = next[index + 1];
-      next[index + 1] = next[index];
-      next[index] = temp;
-      return next.map((p, idx) => ({ ...p, display_order: idx }));
-    });
+    const next = [...posts];
+    const temp = next[index + 1];
+    next[index + 1] = next[index];
+    next[index] = temp;
+    const reordered = next.map((p, idx) => ({ ...p, display_order: idx }));
+    setPosts(reordered);
+    const { error } = await saveAllSocialPosts(reordered);
+    if (error) {
+      showNotification(`Database update error: ${error}`);
+      return;
+    }
     showNotification('Post position updated');
   };
 
   // Toggle Featured
   const handleToggleFeatured = async (id: string) => {
-    setPosts((prev) =>
-      prev.map((p) => (p.id === id ? { ...p, is_featured: !p.is_featured } : p))
+    const next = posts.map((p) =>
+      p.id === id ? { ...p, is_featured: !p.is_featured, updated_at: new Date().toISOString() } : p
     );
-    if (isSupabaseConfigured && supabase && isValidUuid(id)) {
-      const current = posts.find((p) => p.id === id);
-      if (current) {
-        await supabase
-          .from('social_posts')
-          .update({ is_featured: !current.is_featured })
-          .eq('id', id);
-      }
+    setPosts(next);
+    const { error } = await saveAllSocialPosts(next);
+    if (error) {
+      showNotification(`Database update error: ${error}`);
+      return;
     }
     showNotification('Featured status updated');
   };
@@ -133,28 +137,15 @@ export const AdminInstagram: React.FC = () => {
     };
 
     try {
-      if (isSupabaseConfigured && supabase) {
-        const { data, error } = await supabase.from('social_posts').insert({
-          id: newId,
-          platform: newPost.platform,
-          post_url: newPost.post_url,
-          caption_en: newPost.caption_en,
-          caption_mr: newPost.caption_mr,
-          thumbnail_url: newPost.thumbnail_url,
-          is_featured: newPost.is_featured,
-          display_order: newPost.display_order,
-        }).select().single();
-
-        if (error) {
-          console.error('Error saving post to Supabase:', error);
-          showNotification(`Database save error: ${error.message}`);
-          return;
-        } else if (data) {
-          newPost.id = data.id;
-        }
+      const next = [newPost, ...posts].map((p, idx) => ({ ...p, display_order: idx }));
+      const { error } = await saveAllSocialPosts(next);
+      if (error) {
+        console.error('Error saving post:', error);
+        showNotification(`Database save error: ${error}`);
+        return;
       }
 
-      setPosts((prev) => [newPost, ...prev]);
+      setPosts(next);
       setIsAddModalOpen(false);
       setPostUrl('');
       setCaptionEn('');
@@ -171,14 +162,13 @@ export const AdminInstagram: React.FC = () => {
   const handleDeleteConfirm = async () => {
     if (!postToDelete) return;
     try {
-      if (isSupabaseConfigured && supabase && isValidUuid(postToDelete.id)) {
-        const { error } = await supabase.from('social_posts').delete().eq('id', postToDelete.id);
-        if (error) {
-          showNotification(`Database delete error: ${error.message}`);
-          return;
-        }
+      const next = posts.filter((p) => p.id !== postToDelete.id);
+      const { error } = await saveAllSocialPosts(next);
+      if (error) {
+        showNotification(`Database delete error: ${error}`);
+        return;
       }
-      setPosts((prev) => prev.filter((p) => p.id !== postToDelete.id));
+      setPosts(next);
       setPostToDelete(null);
       showNotification('Post removed');
     } catch (err: unknown) {

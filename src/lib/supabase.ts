@@ -3,16 +3,17 @@ import { createClient } from '@supabase/supabase-js';
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
-export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey);
+// Legacy project hostname yqujbgeeffixoprfqevq.supabase.co no longer resolves;
+// portal persistence now uses Cloudflare D1 + KV (/api/cms/* and /api/banner-media).
+const isDeadLegacyHost =
+  !supabaseUrl || supabaseUrl.includes('yqujbgeeffixoprfqevq.supabase.co');
 
-// Use non-generic client to avoid strict Postgrest schema mismatches with hand-rolled DB types
+export const isSupabaseConfigured = Boolean(!isDeadLegacyHost && supabaseUrl && supabaseAnonKey);
+
 export const supabase = isSupabaseConfigured
   ? createClient(supabaseUrl, supabaseAnonKey)
   : null;
 
 export function getSupabaseClient() {
-  if (!supabase) {
-    console.warn('[Dev Mode] Supabase is not configured. Using mock data.');
-  }
   return supabase;
 }

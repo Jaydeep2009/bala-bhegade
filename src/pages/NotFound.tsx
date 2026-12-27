@@ -70,8 +70,8 @@ export default function NotFound() {
             404
           </h1>
 
-          {/* Decorative Tri-color Divider */}
-          <div className="w-20 h-1 bg-gradient-to-r from-saffron-500 via-warm-100 to-green-600 mx-auto my-6 rounded-full" />
+          {/* Decorative Orange & Green Divider */}
+          <div className="w-20 h-1 bg-gradient-to-r from-saffron-500 to-green-500 mx-auto my-6 rounded-full" />
 
           {/* Page Not Found Message */}
           <h2 className="font-heading text-2xl sm:text-3xl md:text-4xl font-bold text-charcoal-950 mb-3">

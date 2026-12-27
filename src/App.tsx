@@ -15,6 +15,7 @@ const PublicWorkPage = lazy(() => import('@/pages/public/PublicWorkPage'));
 const NewsPage = lazy(() => import('@/pages/public/NewsPage'));
 const NewsArticlePage = lazy(() => import('@/pages/public/NewsArticlePage'));
 const GalleryPage = lazy(() => import('@/pages/public/GalleryPage'));
+const BannerHdPhotosPage = lazy(() => import('@/pages/public/BannerHdPhotosPage'));
 const EventsPage = lazy(() => import('@/pages/public/EventsPage'));
 const ContactPage = lazy(() => import('@/pages/public/ContactPage'));
 const PrivacyPage = lazy(() => import('@/pages/public/PrivacyPage'));
@@ -29,6 +30,7 @@ const AdminContact = lazy(() => import('@/pages/admin/AdminContact'));
 const AdminNews = lazy(() => import('@/pages/admin/AdminNews'));
 const AdminNewsEditor = lazy(() => import('@/pages/admin/AdminNewsEditor'));
 const AdminGallery = lazy(() => import('@/pages/admin/AdminGallery'));
+const AdminBannerHdPhotos = lazy(() => import('@/pages/admin/AdminBannerHdPhotos'));
 const AdminEvents = lazy(() => import('@/pages/admin/AdminEvents'));
 const AdminSettings = lazy(() => import('@/pages/admin/AdminSettings'));
 const AdminInstagram = lazy(() => import('@/pages/admin/AdminInstagram'));
@@ -47,6 +49,7 @@ export default function App() {
               <Route path="/news" element={<NewsPage />} />
               <Route path="/news/:slug" element={<NewsArticlePage />} />
               <Route path="/gallery" element={<GalleryPage />} />
+              <Route path="/banner-hd-photos" element={<BannerHdPhotosPage />} />
               <Route path="/events" element={<EventsPage />} />
               <Route path="/contact" element={<ContactPage />} />
               <Route path="/privacy" element={<PrivacyPage />} />
@@ -67,6 +70,7 @@ export default function App() {
                 <Route path="/admin/news/new" element={<AdminNewsEditor />} />
                 <Route path="/admin/news/:id/edit" element={<AdminNewsEditor />} />
                 <Route path="/admin/gallery" element={<AdminGallery />} />
+                <Route path="/admin/banner-hd-photos" element={<AdminBannerHdPhotos />} />
                 <Route path="/admin/events" element={<AdminEvents />} />
                 <Route path="/admin/settings" element={<AdminSettings />} />
                 <Route path="/admin/instagram" element={<AdminInstagram />} />

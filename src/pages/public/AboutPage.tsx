@@ -41,6 +41,16 @@ const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   Building2,
 };
 
+const localizeTimelineYear = (year: string, isMarathi: boolean): string => {
+  if (!isMarathi) return year;
+  const marathiDigits = ['०', '१', '२', '३', '४', '५', '६', '७', '८', '९'];
+  return year
+    .replace(/\bDec\b/g, 'डिसें')
+    .replace(/\bJan\b/g, 'जाने')
+    .replace(/RSS & BJP/g, 'संघ व भाजपा')
+    .replace(/\d/g, (d) => marathiDigits[Number(d)]);
+};
+
 export default function AboutPage() {
   const { t, isMarathi } = useLanguage();
   const location = useLocation();
@@ -55,10 +65,16 @@ export default function AboutPage() {
     title_mr: mockSiteSettings.profile.title_mr,
     bio_en: mockSiteSettings.profile.bio_en,
     bio_mr: mockSiteSettings.profile.bio_mr,
-    profile_image: passedImage || mockSiteSettings.profile.profile_image || '/images/bala-bhegade-portrait.png',
+    profile_image: passedImage || mockSiteSettings.profile.profile_image || '/images/curated/about/bala-bhegade-podium-portrait.jpg',
   }));
 
   useEffect(() => {
+    if (location.hash === '#timeline') {
+      setTimeout(() => {
+        document.getElementById('timeline')?.scrollIntoView({ behavior: 'smooth' });
+      }, 180);
+    }
+
     // 1. Fetch full about page data (editable by admin)
     getAboutPageData().then((data) => {
       if (data) {
@@ -89,7 +105,7 @@ export default function AboutPage() {
   const heroImage =
     pageData.hero.profile_image && !pageData.hero.profile_image.includes('placeholder-profile')
       ? pageData.hero.profile_image
-      : profile.profile_image || '/images/bala-bhegade-portrait.png';
+      : profile.profile_image || '/images/curated/about/bala-bhegade-podium-portrait.jpg';
 
   const displayBio = useAutoTranslate(heroBio, heroBioMr);
   const displayTitle = useAutoTranslate(heroTitle, heroTitleMr);
@@ -175,12 +191,12 @@ export default function AboutPage() {
                 />
 
                 {/* Portrait Card */}
-                <div className="relative w-64 h-80 sm:w-72 sm:h-96 md:w-80 md:h-[430px] rounded-2xl overflow-hidden border-2 border-saffron-400/70 shadow-2xl bg-warmWhite-100 flex items-center justify-center transition-all duration-500 group-hover:border-saffron-500 group-hover:shadow-saffron-500/25">
+                <div className="relative aspect-[4/5] w-64 sm:w-72 md:w-80 rounded-2xl overflow-hidden border-2 border-saffron-400/70 shadow-2xl bg-warmWhite-100 flex items-center justify-center transition-all duration-500 group-hover:border-saffron-500 group-hover:shadow-saffron-500/25">
                   <img
                     key={heroImage}
                     src={heroImage}
                     alt={t(heroName, heroNameMr)}
-                    className="w-full h-full object-cover group-hover:scale-106 transition-transform duration-700 ease-out"
+                    className="w-full h-full object-cover object-top group-hover:scale-106 transition-transform duration-700 ease-out"
                     loading="eager"
                     decoding="async"
                     onError={(e) => {
@@ -199,8 +215,8 @@ export default function AboutPage() {
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-charcoal-950/85 via-charcoal-950/20 to-transparent pointer-events-none" />
                   
-                  {/* Subtle top saffron-white-green bar on hover */}
-                  <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-saffron-500 via-white to-green-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                  {/* Orange & green top bar on hover */}
+                  <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-saffron-500 to-green-500 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 
                   <div className="absolute bottom-4 left-4 right-4 text-center pointer-events-none transform group-hover:-translate-y-1 transition-transform duration-300">
                     <span className="inline-block px-3.5 py-1 bg-saffron-500 text-white font-semibold text-xs rounded-full uppercase tracking-wider shadow-md border border-saffron-400/50">
@@ -235,7 +251,7 @@ export default function AboutPage() {
                   initial={{ y: '115%', opacity: 0 }}
                   animate={{ y: '0%', opacity: 1 }}
                   transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
-                  className="font-heading text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-charcoal-900"
+                  className="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-charcoal-900"
                 >
                   {t(heroName, heroNameMr)}
                 </motion.h1>
@@ -420,14 +436,15 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Key Milestones Timeline Section with Alternating Directional Glide & Pulsing Nodes */}
-      <section className="py-16 sm:py-24 bg-white">
+      {/* Key Milestones Timeline Section with Alternating Directional Glide & Orange/Green Nodes */}
+      <section id="timeline" className="py-16 sm:py-24 bg-white">
         <div className="container-lg">
           <SectionHeading
-            title={t('Key Milestones & Journey', 'महत्त्वाचे टप्पे व वाटचाल')}
+            badge={t('Party & Public Journey', 'राजकीय व संघटनात्मक प्रवास')}
+            title={t('Key Milestones & Party Positions', 'महत्त्वाचे राजकीय टप्पे व पक्षीय पदे')}
             subtitle={t(
-              'A documented path of dedication, service, and developmental breakthroughs over the years.',
-              'वर्षानुवर्षे अखंड परिश्रम, विकासकामे आणि समाजसेवेची यशस्वी वाटचाल.'
+              'A documented chronological record of elected mandates, state ministry service, and BJP organizational leadership.',
+              'विधानसभा प्रतिनिधित्व, राज्यमंत्रीपद आणि भारतीय जनता पार्टीतील संघटनात्मक जबाबदाऱ्यांचा संपूर्ण प्रवास.'
             )}
             align="center"
           />
@@ -440,51 +457,83 @@ export default function AboutPage() {
               viewport={{ once: true }}
               transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
               style={{ originY: 0 }}
-              className="hidden md:block absolute left-1/2 top-4 bottom-4 -translate-x-1/2 w-1 bg-gradient-to-b from-saffron-400 via-saffron-500 to-green-600 rounded-full"
+              className="hidden md:block absolute left-1/2 top-4 bottom-4 -translate-x-1/2 w-1 bg-gradient-to-b from-saffron-500 to-green-500 rounded-full"
             />
 
-            <div className="space-y-8 sm:space-y-12">
+            <div className="space-y-8 sm:space-y-10">
               {milestones.map((milestone, idx) => {
                 const isEven = idx % 2 === 0;
+                const isGreenAccent = idx % 2 === 1;
                 return (
                   <motion.div
-                    key={idx}
+                    key={milestone.id || idx}
                     initial={{ opacity: 0, x: isEven ? -45 : 45 }}
                     whileInView={{ opacity: 1, x: 0 }}
                     viewport={{ once: true, margin: '-50px' }}
-                    transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
+                    transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
                     className={`relative flex flex-col md:flex-row items-center ${
                       isEven ? 'md:flex-row-reverse' : ''
                     }`}
                   >
-                    {/* Content Card with Magnetic Lift */}
+                    {/* Content Card with Alternating Orange / Green Accents */}
                     <div className="w-full md:w-1/2 px-0 md:px-8">
-                      <div className="group bg-white rounded-2xl p-6 sm:p-7 shadow-xs hover:shadow-2xl border border-charcoal-200/90 hover:border-saffron-400 hover:-translate-y-1.5 transition-all duration-300 ease-out border-t-4 border-t-saffron-500">
-                        <div className="flex items-center justify-between mb-3">
-                          <span className="font-heading text-2xl sm:text-3xl font-bold text-saffron-600 group-hover:scale-105 transition-transform duration-300 origin-left">
-                            {milestone.year}
+                      <div
+                        className={`group bg-white rounded-2xl p-6 sm:p-7 shadow-xs hover:shadow-2xl border border-charcoal-200/90 hover:-translate-y-1.5 transition-all duration-300 ease-out border-t-4 ${
+                          isGreenAccent
+                            ? 'border-t-green-500 hover:border-green-400'
+                            : 'border-t-saffron-500 hover:border-saffron-400'
+                        }`}
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                          <span
+                            className={`font-heading text-xl sm:text-2xl font-bold group-hover:scale-105 transition-transform duration-300 origin-left ${
+                              isGreenAccent ? 'text-green-600' : 'text-saffron-600'
+                            }`}
+                          >
+                            {localizeTimelineYear(milestone.year, isMarathi)}
                           </span>
-                          <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-saffron-50 text-saffron-700 border border-saffron-200 shadow-2xs">
+                          <span
+                            className={`text-xs font-semibold px-2.5 py-1 rounded-full border shadow-2xs ${
+                              isGreenAccent
+                                ? 'bg-green-50 text-green-700 border-green-200'
+                                : 'bg-saffron-50 text-saffron-700 border-saffron-200'
+                            }`}
+                          >
                             {t(milestone.tag_en, milestone.tag_mr)}
                           </span>
                         </div>
-                        <h4 className="font-heading text-lg sm:text-xl font-bold text-charcoal-900 group-hover:text-saffron-600 transition-colors mb-2">
+                        <h4
+                          className={`font-heading text-lg sm:text-xl font-bold text-charcoal-900 transition-colors mb-2 ${
+                            isGreenAccent ? 'group-hover:text-green-700' : 'group-hover:text-saffron-600'
+                          }`}
+                        >
                           {t(milestone.title_en, milestone.title_mr)}
                         </h4>
                         <p className="text-charcoal-600 text-sm leading-relaxed mb-3">
                           {t(milestone.description_en, milestone.description_mr)}
                         </p>
-                        <div className="text-[11px] font-medium text-saffron-700/80 flex items-center gap-1.5 pt-2.5 border-t border-charcoal-100">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-green-600 flex-shrink-0" />
-                          <span>{t('Verified Historical Milestone', 'प्रमाणित राजकीय टप्पा नोंद')}</span>
+                        <div className="text-[11px] font-medium text-charcoal-500 flex items-center gap-1.5 pt-2.5 border-t border-charcoal-100">
+                          <CheckCircle2
+                            className={`w-3.5 h-3.5 flex-shrink-0 ${
+                              isGreenAccent ? 'text-green-600' : 'text-saffron-500'
+                            }`}
+                          />
+                          <span>{t('Verified Political & Organizational Record', 'प्रमाणित राजकीय व संघटनात्मक नोंद')}</span>
                         </div>
                       </div>
                     </div>
 
-                    {/* Timeline Center Node with Pulsing Aura Ring */}
-                    <div className="hidden md:flex absolute left-1/2 -translate-x-1/2 items-center justify-center w-10 h-10 rounded-full bg-white border-4 border-saffron-500 shadow-lg text-charcoal-900 z-10 group-hover:scale-110 transition-transform duration-300">
-                      <div className="w-2.5 h-2.5 rounded-full bg-green-600" />
-                      <div className="absolute -inset-1.5 rounded-full bg-saffron-400/35 animate-ping -z-10" />
+                    {/* Timeline Center Node */}
+                    <div
+                      className={`hidden md:flex absolute left-1/2 -translate-x-1/2 items-center justify-center w-10 h-10 rounded-full bg-white border-4 shadow-lg text-charcoal-900 z-10 group-hover:scale-110 transition-transform duration-300 ${
+                        isGreenAccent ? 'border-green-500' : 'border-saffron-500'
+                      }`}
+                    >
+                      <div
+                        className={`w-2.5 h-2.5 rounded-full ${
+                          isGreenAccent ? 'bg-saffron-500' : 'bg-green-600'
+                        }`}
+                      />
                     </div>
 
                     {/* Empty placeholder spacer for alternating side */}
@@ -526,11 +575,10 @@ export default function AboutPage() {
                 </Link>
               </div>
             </div>
-            {/* Tri-color bottom strip */}
+            {/* Orange & green bottom strip */}
             <div className="absolute inset-x-0 bottom-0 h-2 flex">
-              <div className="flex-1 bg-saffron-400" />
-              <div className="flex-1 bg-white" />
-              <div className="flex-1 bg-green-600" />
+              <div className="flex-1 bg-saffron-500" />
+              <div className="flex-1 bg-green-500" />
             </div>
           </motion.div>
         </div>

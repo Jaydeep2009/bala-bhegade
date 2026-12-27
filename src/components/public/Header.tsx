@@ -4,9 +4,10 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
 import { useLanguage, useTranslation } from '@/lib/i18n/LanguageContext';
 import LanguageSwitch from '@/components/ui/LanguageSwitch';
+import LotusIcon from '@/components/ui/LotusIcon';
 
 interface NavItem {
-  key: 'nav.home' | 'nav.about' | 'nav.publicWork' | 'nav.news' | 'nav.gallery' | 'nav.events' | 'nav.contact';
+  key: 'nav.home' | 'nav.about' | 'nav.publicWork' | 'nav.news' | 'nav.gallery' | 'nav.bannerHd' | 'nav.events' | 'nav.contact';
   to: string;
 }
 
@@ -16,6 +17,7 @@ const NAV_ITEMS: NavItem[] = [
   { key: 'nav.publicWork', to: '/public-work' },
   { key: 'nav.news', to: '/news' },
   { key: 'nav.gallery', to: '/gallery' },
+  { key: 'nav.bannerHd', to: '/banner-hd-photos' },
   { key: 'nav.events', to: '/events' },
   { key: 'nav.contact', to: '/contact' },
 ];
@@ -75,32 +77,43 @@ export function Header() {
             isTransparent ? 'h-20 md:h-[84px]' : 'h-16 md:h-[68px]'
           }`}
         >
-          {/* Left: Brand / Name */}
+          {/* Left: Brand / Name with BJP Lotus */}
           <Link
             to="/"
-            className="group flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron-500 rounded"
+            className="group flex items-center gap-2.5 sm:gap-3 flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron-500 rounded"
             aria-label="Bala Bhegade Home"
           >
-            <span
-              className={`font-heading font-bold text-xl md:text-2xl tracking-tight transition-colors ${
+            <div
+              className={`w-9 h-9 md:w-11 md:h-11 rounded-full flex items-center justify-center shadow-sm transition-transform duration-200 group-hover:scale-105 ${
                 isTransparent
-                  ? 'text-white drop-shadow-sm group-hover:text-saffron-300'
-                  : 'text-charcoal-900 group-hover:text-[#F15A24]'
+                  ? 'bg-white/95 border border-saffron-300/80'
+                  : 'bg-saffron-50 border border-saffron-200'
               }`}
             >
-              Bala Bhegade
-            </span>
-            {isMarathi && (
+              <LotusIcon variant="bjp" className="w-7 h-7 md:w-8 md:h-8" />
+            </div>
+            <div className="flex flex-col">
               <span
-                className={`text-xs font-marathi font-semibold tracking-wide -mt-0.5 transition-colors ${
+                className={`font-heading font-bold text-2xl sm:text-[28px] xl:text-[32px] leading-none tracking-tight whitespace-nowrap transition-colors ${
                   isTransparent
-                    ? 'text-saffron-300 drop-shadow-sm'
-                    : 'text-[#F15A24]'
+                    ? 'text-white drop-shadow-sm group-hover:text-saffron-300'
+                    : 'text-charcoal-900 group-hover:text-[#F15A24]'
                 }`}
               >
-                बाळा भेगडे
+                Bala Bhegade
               </span>
-            )}
+              {isMarathi && (
+                <span
+                  className={`text-xs sm:text-sm font-marathi font-semibold tracking-wide mt-0.5 transition-colors ${
+                    isTransparent
+                      ? 'text-saffron-400 drop-shadow-sm'
+                      : 'text-saffron-600'
+                  }`}
+                >
+                  बाळा भेगडे
+                </span>
+              )}
+            </div>
           </Link>
 
           {/* Center: Desktop Nav */}
@@ -114,7 +127,7 @@ export function Header() {
                 to={item.to}
                 end={item.to === '/'}
                 className={({ isActive }) =>
-                  `relative px-3.5 py-2 text-sm font-medium transition-colors duration-200 ${
+                  `relative whitespace-nowrap px-2 xl:px-3 py-2 text-sm font-medium transition-colors duration-200 ${
                     isActive
                       ? isTransparent
                         ? 'text-saffron-300 font-semibold drop-shadow-sm'
@@ -131,7 +144,7 @@ export function Header() {
                     {isActive && (
                       <motion.div
                         layoutId="activeNavIndicator"
-                        className="absolute bottom-0 left-2 right-2 h-[2.5px] bg-saffron-500 rounded-full"
+                        className="absolute bottom-0 left-2 right-2 h-[2.5px] bg-gradient-to-r from-saffron-500 to-green-500 rounded-full"
                         transition={{ type: 'spring', stiffness: 450, damping: 35 }}
                       />
                     )}
@@ -183,16 +196,21 @@ export function Header() {
               <Link
                 to="/"
                 onClick={() => setIsMobileOpen(false)}
-                className="flex flex-col"
+                className="flex items-center gap-2.5"
               >
-                <span className="font-heading font-bold text-xl text-charcoal-900">
-                  Bala Bhegade
-                </span>
-                {isMarathi && (
-                  <span className="text-xs font-marathi font-semibold text-saffron-600">
-                    बाळा भेगडे
+                <div className="w-9 h-9 rounded-full bg-saffron-50 border border-saffron-200 flex items-center justify-center">
+                  <LotusIcon variant="bjp" className="w-6 h-6" />
+                </div>
+                <div className="flex flex-col">
+                  <span className="font-heading font-bold text-2xl text-charcoal-900 leading-none">
+                    Bala Bhegade
                   </span>
-                )}
+                  {isMarathi && (
+                    <span className="text-xs font-marathi font-semibold text-saffron-600 mt-0.5">
+                      बाळा भेगडे
+                    </span>
+                  )}
+                </div>
               </Link>
               <div className="flex items-center gap-3">
                 <LanguageSwitch variant="compact" />

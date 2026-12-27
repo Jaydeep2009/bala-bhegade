@@ -22,8 +22,7 @@ import {
   Save,
 } from 'lucide-react';
 import { mockGalleryItems } from '@/lib/mock-data';
-import { isSupabaseConfigured, supabase } from '@/lib/supabase';
-import { isValidUuid, getAllGalleryItems } from '@/lib/api';
+import { getAllGalleryItems, saveAllGalleryItems } from '@/lib/api';
 import type { GalleryItem } from '@/types/database';
 import ImageUpload from '@/components/ui/ImageUpload';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
@@ -65,65 +64,63 @@ export const AdminGallery: React.FC = () => {
 
   // Toggle Featured
   const handleToggleFeatured = async (id: string) => {
-    setItems((prev) =>
-      prev.map((item) =>
-        item.id === id ? { ...item, is_featured: !item.is_featured } : item
-      )
+    const next = items.map((item) =>
+      item.id === id ? { ...item, is_featured: !item.is_featured, updated_at: new Date().toISOString() } : item
     );
-    if (isSupabaseConfigured && supabase && isValidUuid(id)) {
-      const current = items.find((i) => i.id === id);
-      if (current) {
-        await supabase
-          .from('gallery_items')
-          .update({ is_featured: !current.is_featured })
-          .eq('id', id);
-      }
+    setItems(next);
+    const { error } = await saveAllGalleryItems(next);
+    if (error) {
+      showNotification(`Database update error: ${error}`);
+      return;
     }
     showNotification('Featured status updated');
   };
 
   // Toggle Visibility
   const handleToggleVisibility = async (id: string) => {
-    setItems((prev) =>
-      prev.map((item) =>
-        item.id === id ? { ...item, is_visible: !item.is_visible } : item
-      )
+    const next = items.map((item) =>
+      item.id === id ? { ...item, is_visible: !item.is_visible, updated_at: new Date().toISOString() } : item
     );
-    if (isSupabaseConfigured && supabase && isValidUuid(id)) {
-      const current = items.find((i) => i.id === id);
-      if (current) {
-        await supabase
-          .from('gallery_items')
-          .update({ is_visible: !current.is_visible })
-          .eq('id', id);
-      }
+    setItems(next);
+    const { error } = await saveAllGalleryItems(next);
+    if (error) {
+      showNotification(`Database update error: ${error}`);
+      return;
     }
     showNotification('Visibility updated');
   };
 
   // Move Up
-  const handleMoveUp = (index: number) => {
+  const handleMoveUp = async (index: number) => {
     if (index === 0) return;
-    setItems((prev) => {
-      const next = [...prev];
-      const temp = next[index - 1];
-      next[index - 1] = next[index];
-      next[index] = temp;
-      return next.map((it, idx) => ({ ...it, display_order: idx }));
-    });
+    const next = [...items];
+    const temp = next[index - 1];
+    next[index - 1] = next[index];
+    next[index] = temp;
+    const reordered = next.map((it, idx) => ({ ...it, display_order: idx }));
+    setItems(reordered);
+    const { error } = await saveAllGalleryItems(reordered);
+    if (error) {
+      showNotification(`Database update error: ${error}`);
+      return;
+    }
     showNotification('Order updated');
   };
 
   // Move Down
-  const handleMoveDown = (index: number) => {
+  const handleMoveDown = async (index: number) => {
     if (index === items.length - 1) return;
-    setItems((prev) => {
-      const next = [...prev];
-      const temp = next[index + 1];
-      next[index + 1] = next[index];
-      next[index] = temp;
-      return next.map((it, idx) => ({ ...it, display_order: idx }));
-    });
+    const next = [...items];
+    const temp = next[index + 1];
+    next[index + 1] = next[index];
+    next[index] = temp;
+    const reordered = next.map((it, idx) => ({ ...it, display_order: idx }));
+    setItems(reordered);
+    const { error } = await saveAllGalleryItems(reordered);
+    if (error) {
+      showNotification(`Database update error: ${error}`);
+      return;
+    }
     showNotification('Order updated');
   };
 
@@ -131,14 +128,13 @@ export const AdminGallery: React.FC = () => {
   const handleDeleteConfirm = async () => {
     if (!itemToDelete) return;
     try {
-      if (isSupabaseConfigured && supabase && isValidUuid(itemToDelete.id)) {
-        const { error } = await supabase.from('gallery_items').delete().eq('id', itemToDelete.id);
-        if (error) {
-          showNotification(`Database delete error: ${error.message}`);
-          return;
-        }
+      const next = items.filter((i) => i.id !== itemToDelete.id);
+      const { error } = await saveAllGalleryItems(next);
+      if (error) {
+        showNotification(`Database delete error: ${error}`);
+        return;
       }
-      setItems((prev) => prev.filter((i) => i.id !== itemToDelete.id));
+      setItems(next);
       setItemToDelete(null);
       showNotification('Photo removed from gallery');
     } catch (err: unknown) {
@@ -151,27 +147,18 @@ export const AdminGallery: React.FC = () => {
     e.preventDefault();
     if (!editingItem) return;
 
-    setItems((prev) =>
-      prev.map((it) => (it.id === editingItem.id ? editingItem : it))
-    );
-
-    if (isSupabaseConfigured && supabase && isValidUuid(editingItem.id)) {
-      const { error } = await supabase
-        .from('gallery_items')
-        .update({
-          caption_en: editingItem.caption_en,
-          caption_mr: editingItem.caption_mr,
-          alt_text_en: editingItem.alt_text_en,
-          alt_text_mr: editingItem.alt_text_mr,
-          category: editingItem.category,
-        })
-        .eq('id', editingItem.id);
-      if (error) {
-        showNotification(`Database update error: ${error.message}`);
-        return;
-      }
+    const updatedItem: GalleryItem = {
+      ...editingItem,
+      updated_at: new Date().toISOString(),
+    };
+    const next = items.map((it) => (it.id === updatedItem.id ? updatedItem : it));
+    const { error } = await saveAllGalleryItems(next);
+    if (error) {
+      showNotification(`Database update error: ${error}`);
+      return;
     }
 
+    setItems(next);
     setEditingItem(null);
     showNotification('Photo details updated');
   };
@@ -194,38 +181,22 @@ export const AdminGallery: React.FC = () => {
       alt_text_en: newAltTextEn.trim() || 'Photo of Hon. Bala Bhegade',
       alt_text_mr: newAltTextMr.trim() || 'मा. बाळा भेगडे यांचे छायाचित्र',
       category: newCategory,
-      display_order: items.length,
+      display_order: 0,
       is_featured: newIsFeatured,
       is_visible: true,
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     };
 
-    if (isSupabaseConfigured && supabase) {
-      const { data, error } = await supabase.from('gallery_items').insert({
-        id: newId,
-        image_url: newItem.image_url,
-        thumbnail_url: newItem.thumbnail_url,
-        caption_en: newItem.caption_en,
-        caption_mr: newItem.caption_mr,
-        alt_text_en: newItem.alt_text_en,
-        alt_text_mr: newItem.alt_text_mr,
-        category: newItem.category,
-        display_order: newItem.display_order,
-        is_featured: newItem.is_featured,
-        is_visible: newItem.is_visible,
-      }).select().single();
-
-      if (error) {
-        console.error('Error saving gallery item to Supabase:', error);
-        showNotification(`Database save error: ${error.message}`);
-        return;
-      } else if (data) {
-        newItem.id = data.id;
-      }
+    const next = [newItem, ...items].map((it, idx) => ({ ...it, display_order: idx }));
+    const { error } = await saveAllGalleryItems(next);
+    if (error) {
+      console.error('Error saving gallery item:', error);
+      showNotification(`Database save error: ${error}`);
+      return;
     }
 
-    setItems((prev) => [newItem, ...prev]);
+    setItems(next);
     setShowUploadModal(false);
     setNewImageUrl('');
     setNewCaptionEn('');
@@ -573,7 +544,7 @@ export const AdminGallery: React.FC = () => {
                 value={newImageUrl}
                 onChange={(url) => setNewImageUrl(url)}
                 label="Photograph File"
-                helperText="Multi-file uploads are supported in Supabase Storage. Selected image will be added."
+                helperText="Selected image will be uploaded and saved to the photo gallery."
               />
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

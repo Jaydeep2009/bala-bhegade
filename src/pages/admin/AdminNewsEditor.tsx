@@ -16,9 +16,7 @@ import {
   Clock,
   Sparkles,
 } from 'lucide-react';
-import { mockNewsArticles } from '@/lib/mock-data';
-import { isSupabaseConfigured, supabase } from '@/lib/supabase';
-import { isValidUuid } from '@/lib/api';
+import { getNewsById, createNewsArticle, updateNewsArticle } from '@/lib/api';
 import type { NewsArticle } from '@/types/database';
 import ImageUpload from '@/components/ui/ImageUpload';
 import { translateText } from '@/lib/translation';
@@ -116,24 +114,25 @@ export const AdminNewsEditor: React.FC = () => {
   // Load article if editing
   useEffect(() => {
     if (isEditing && id) {
-      const existing = mockNewsArticles.find((a) => a.id === id);
-      if (existing) {
-        setTitleEn(existing.title_en);
-        setTitleMr(existing.title_mr);
-        setSlug(existing.slug);
-        setIsSlugManuallyEdited(true);
-        setSummaryEn(existing.summary_en || '');
-        setSummaryMr(existing.summary_mr || '');
-        setBodyEn(existing.body_en || '');
-        setBodyMr(existing.body_mr || '');
-        setCoverImageUrl(existing.cover_image_url || '');
-        setCategory(existing.category || 'initiatives');
-        setTagsInput(existing.tags ? existing.tags.join(', ') : '');
-        setStatus(existing.status);
-        setPublishedAt(
-          existing.published_at ? existing.published_at.slice(0, 10) : ''
-        );
-      }
+      getNewsById(id).then((existing) => {
+        if (existing) {
+          setTitleEn(existing.title_en);
+          setTitleMr(existing.title_mr);
+          setSlug(existing.slug);
+          setIsSlugManuallyEdited(true);
+          setSummaryEn(existing.summary_en || '');
+          setSummaryMr(existing.summary_mr || '');
+          setBodyEn(existing.body_en || '');
+          setBodyMr(existing.body_mr || '');
+          setCoverImageUrl(existing.cover_image_url || '');
+          setCategory(existing.category || 'initiatives');
+          setTagsInput(existing.tags ? existing.tags.join(', ') : '');
+          setStatus(existing.status);
+          setPublishedAt(
+            existing.published_at ? existing.published_at.slice(0, 10) : ''
+          );
+        }
+      });
     }
   }, [isEditing, id]);
 
@@ -234,41 +233,31 @@ export const AdminNewsEditor: React.FC = () => {
     setIsSubmitting(true);
 
     try {
-      if (isSupabaseConfigured && supabase) {
-        if (isEditing && id && isValidUuid(id)) {
-          const { error } = await supabase
-            .from('news_articles')
-            .update({
-              ...formData,
-              tags: parsedTags,
-              updated_at: new Date().toISOString(),
-            })
-            .eq('id', id);
-          if (error) throw error;
-        } else {
-          const { error } = await supabase.from('news_articles').insert({
-            ...formData,
-            tags: parsedTags,
-          });
-          if (error) throw error;
-        }
-        setIsDirty(false);
-        setNotification({
-          message: isEditing
-            ? 'Article updated successfully!'
-            : 'New article created successfully!',
-          type: 'success',
+      if (isEditing && id) {
+        const { error } = await updateNewsArticle(id, {
+          ...formData,
+          title_mr: formData.title_mr || formData.title_en,
+          tags: parsedTags,
+          updated_at: new Date().toISOString(),
         });
+        if (error) throw new Error(error);
       } else {
-        // Dev mode simulation
-        await new Promise((res) => setTimeout(res, 600));
-        setIsDirty(false);
-        setNotification({
-          message:
-            'Dev Mode: Article saved in local preview (changes not persisted to database).',
-          type: 'success',
+        const { error } = await createNewsArticle({
+          ...formData,
+          title_mr: formData.title_mr || formData.title_en,
+          author: 'Bala Bhegade Office',
+          tags: parsedTags,
         });
+        if (error) throw new Error(error);
       }
+
+      setIsDirty(false);
+      setNotification({
+        message: isEditing
+          ? 'Article updated and saved to database!'
+          : 'New article created and saved to database!',
+        type: 'success',
+      });
 
       setStatus(chosenStatus);
       if (chosenStatus === 'published' && !publishedAt) {

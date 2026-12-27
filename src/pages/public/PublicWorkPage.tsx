@@ -152,11 +152,12 @@ export default function PublicWorkPage() {
                 className="bg-white rounded-2xl overflow-hidden border border-charcoal-200/80 shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col group"
               >
                 {/* Image & Badge */}
-                <div className="relative aspect-[16/10] overflow-hidden bg-charcoal-100">
+                <div className="relative aspect-[3/2] overflow-hidden bg-charcoal-100">
                   {item.image_url ? (
                     <OptimizedImage
                       src={item.image_url}
                       alt={t(item.title_en, item.title_mr)}
+                      objectPosition="center 20%"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                   ) : (
@@ -287,11 +288,10 @@ export default function PublicWorkPage() {
           >
             {t(pageData.bottom_cta.btn_label_en, pageData.bottom_cta.btn_label_mr)}
           </Link>
-          {/* Tri-color bottom strip */}
+          {/* Orange & green bottom strip */}
           <div className="absolute inset-x-0 bottom-0 h-2 flex">
-            <div className="flex-1 bg-saffron-400" />
-            <div className="flex-1 bg-white" />
-            <div className="flex-1 bg-green-600" />
+            <div className="flex-1 bg-saffron-500" />
+            <div className="flex-1 bg-green-500" />
           </div>
         </div>
       </div>

@@ -9,10 +9,12 @@ import {
   ChevronRight,
   Filter,
   Sparkles,
+  Download,
 } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { getVisibleGalleryItems } from '@/lib/api';
 import { mockGalleryItems } from '@/lib/mock-data';
+import { downloadGalleryImage } from '@/lib/downloadImage';
 import type { GalleryItem } from '@/types/database';
 import OptimizedImage from '@/components/ui/OptimizedImage';
 
@@ -134,16 +136,16 @@ export default function GalleryPage() {
 
       {/* Main Container */}
       <div className="container-xl mt-10 sm:mt-12">
-        {/* Placeholder disclaimer badge */}
+        {/* Curated Archive Badge */}
         <div className="mb-8 p-4 rounded-xl bg-saffron-50 border border-saffron-200 text-xs sm:text-sm text-charcoal-700 flex items-start gap-3">
           <Sparkles className="w-5 h-5 text-saffron-500 flex-shrink-0 mt-0.5" />
           <p>
             <strong className="font-semibold text-saffron-900 mr-1.5">
-              {t('[Preview Mode Notice]:', '[पूर्वावलोकन सूचना]:')}
+              {t('Archival Photo Collection:', 'अधिकृत छायाचित्र संग्रह:')}
             </strong>
             {t(
-              'The photos and captions below represent design placeholders. High-resolution archival event photos will be synchronized via the administrative media portal.',
-              'खालील छायाचित्रे व कॅप्शन्स मांडणी दर्शवण्यासाठी प्रातिनिधिक आहेत. अधिकृत उच्च दर्जाची छायाचित्रे लवकरच प्रशासकीय मीडिया पोर्टलद्वारे अद्ययावत केली जातील.'
+              'Curated and enhanced archival photographs capturing national leadership interactions, public rallies, development inaugurations, and citizen outreach across Maval.',
+              'मावळ मतदारसंघातील विकासकामे, सार्वजनिक कार्यक्रम, जनसंवाद आणि राष्ट्रीय नेतृत्वासमवेतच्या स्मरणीय क्षणांचा निवडक व सुधारीत छायाचित्र संग्रह.'
             )}
           </p>
         </div>
@@ -172,8 +174,8 @@ export default function GalleryPage() {
           })}
         </div>
 
-        {/* Gallery Grid (4 col desktop, 3 col tablet, 2 col mobile) */}
-        <motion.div layout className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+        {/* Gallery Grid (4 col desktop, 3 col tablet, 2 col small, 1 col xs) */}
+        <motion.div layout className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
           <AnimatePresence>
             {filteredItems.map((item, idx) => (
               <motion.div
@@ -191,11 +193,12 @@ export default function GalleryPage() {
                     openLightbox(idx);
                   }
                 }}
-                className="group relative aspect-square sm:aspect-[4/3] rounded-xl overflow-hidden bg-white border border-charcoal-200 shadow-xs hover:shadow-xl transition-all duration-300 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron-500"
+                className="group relative aspect-[4/3] rounded-xl overflow-hidden bg-white border border-charcoal-200 shadow-xs hover:shadow-xl transition-all duration-300 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron-500"
               >
                 <OptimizedImage
                   src={item.image_url}
                   alt={t(item.alt_text_en, item.alt_text_mr)}
+                  objectPosition="center 20%"
                   className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500"
                 />
 
@@ -209,8 +212,20 @@ export default function GalleryPage() {
                   </span>
                 </div>
 
-                {/* Zoom Icon on hover */}
-                <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                {/* Action Buttons: Download + Zoom */}
+                <div className="absolute top-3 right-3 flex items-center gap-2 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition-opacity duration-300 z-20">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      downloadGalleryImage(item.image_url, item.caption_en || `gallery-${idx + 1}`);
+                    }}
+                    className="w-8 h-8 rounded-full bg-black/60 hover:bg-saffron-500 backdrop-blur-sm flex items-center justify-center text-white transition-colors cursor-pointer shadow-sm"
+                    aria-label={t('Download photo', 'फोटो डाउनलोड करा')}
+                    title={t('Download photo', 'फोटो डाउनलोड करा')}
+                  >
+                    <Download className="w-4 h-4" />
+                  </button>
                   <div className="w-8 h-8 rounded-full bg-black/50 backdrop-blur-sm flex items-center justify-center text-white">
                     <Maximize2 className="w-4 h-4" />
                   </div>
@@ -269,13 +284,29 @@ export default function GalleryPage() {
                 </span>
               </div>
 
-              <button
-                onClick={closeLightbox}
-                className="p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
-                aria-label={t('Close lightbox', 'बंद करा')}
-              >
-                <X className="w-5 h-5" />
-              </button>
+              <div className="flex items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() =>
+                    downloadGalleryImage(
+                      activeItem.image_url,
+                      activeItem.caption_en || `gallery-${activeImageIndex + 1}`
+                    )
+                  }
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-saffron-500 hover:bg-saffron-600 text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer shadow-md"
+                  aria-label={t('Download photo', 'फोटो डाउनलोड करा')}
+                >
+                  <Download className="w-4 h-4" />
+                  <span>{t('Download', 'डाउनलोड')}</span>
+                </button>
+                <button
+                  onClick={closeLightbox}
+                  className="p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
+                  aria-label={t('Close lightbox', 'बंद करा')}
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
             </div>
 
             {/* Main Stage with Image and Prev/Next */}

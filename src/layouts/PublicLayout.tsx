@@ -21,7 +21,7 @@ export const PublicLayout: React.FC = () => {
   }, [location.pathname, location.hash]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-warm-50 text-charcoal-900 selection:bg-saffron-100 selection:text-saffron-900">
+    <div className="min-h-screen flex flex-col overflow-x-clip bg-warm-50 text-charcoal-900 selection:bg-saffron-100 selection:text-saffron-900">
       {/* Dev Mode Banner (only shown on non-homepage routes so full-viewport hero has zero top margin) */}
       {!isHome && <DevModeBanner />}
 

@@ -17,7 +17,7 @@ export const ErrorFallback: React.FC<ErrorFallbackProps> = ({
   error,
   onRetry,
   fullScreen = false,
-  showDetails = process.env.NODE_ENV === 'development',
+  showDetails = Boolean(import.meta.env?.DEV),
   className = '',
 }) => {
   const containerClasses = fullScreen

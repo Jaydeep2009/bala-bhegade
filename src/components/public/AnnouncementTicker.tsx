@@ -70,7 +70,7 @@ export function AnnouncementTicker() {
                 to="/news"
                 className="inline-flex items-center gap-2 text-charcoal-800 hover:text-saffron-600 transition-colors cursor-pointer group/item py-0.5"
               >
-                <span className="px-2 py-0.5 rounded bg-saffron-50 text-saffron-800 font-medium text-[11px] border border-saffron-200/60">
+                <span className="px-2 py-0.5 rounded bg-green-50 text-green-700 font-medium text-[11px] border border-green-200/70">
                   {isMarathi ? item.date_mr : item.date_en}
                 </span>
                 <span className="text-charcoal-700 font-medium group-hover/item:text-saffron-700">
@@ -95,11 +95,10 @@ export function AnnouncementTicker() {
         </div>
       </div>
 
-      {/* Subtle Tri-Color Underline Accent */}
-      <div className="h-[2px] w-full flex">
-        <div className="w-1/3 bg-saffron-500/80" />
-        <div className="w-1/3 bg-white" />
-        <div className="w-1/3 bg-green-600/80" />
+      {/* Orange & Green Underline Accent */}
+      <div className="h-[2.5px] w-full flex">
+        <div className="w-1/2 bg-saffron-500" />
+        <div className="w-1/2 bg-green-500" />
       </div>
     </div>
   );

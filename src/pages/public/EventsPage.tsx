@@ -300,12 +300,13 @@ export default function EventsPage() {
                     </div>
                   </div>
 
-                  {/* Right Column: Thumbnail if available */}
+                  {/* Right Column: Responsive Thumbnail visible on all devices */}
                   {event.image_url && (
-                    <div className="hidden lg:block w-52 flex-shrink-0 relative overflow-hidden bg-charcoal-100">
+                    <div className="w-full aspect-[3/2] lg:w-72 lg:aspect-[4/3] lg:self-center lg:my-5 lg:mr-5 lg:rounded-xl flex-shrink-0 relative overflow-hidden bg-charcoal-100">
                       <OptimizedImage
                         src={event.image_url}
                         alt={title}
+                        objectPosition="center 20%"
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       />
                     </div>

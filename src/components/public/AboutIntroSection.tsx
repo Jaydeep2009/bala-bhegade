@@ -7,6 +7,7 @@ import { useLanguage, useAutoTranslate } from '@/lib/i18n/LanguageContext';
 import { mockHomepageSections, mockSiteSettings } from '@/lib/mock-data';
 import { getLeaderProfile, getAboutPageData } from '@/lib/api';
 import SectionHeading from '@/components/ui/SectionHeading';
+import LotusIcon from '@/components/ui/LotusIcon';
 
 export interface CommunityPhotoItem {
   image_url: string;
@@ -30,31 +31,55 @@ interface MilestoneItem {
   desc_mr: string;
 }
 
-// Verified milestones as specified in requirements
+const toMarathiYear = (y: string): string => {
+  const digits = ['०', '१', '२', '३', '४', '५', '६', '७', '८', '९'];
+  return y
+    .replace(/\bDec\b/g, 'डिसें')
+    .replace(/\bJan\b/g, 'जाने')
+    .replace(/RSS & BJP/g, 'संघ व भाजपा')
+    .replace(/\d/g, (d) => digits[Number(d)]);
+};
+
 const VERIFIED_MILESTONES: MilestoneItem[] = [
   {
-    year_en: '2009',
-    year_mr: '२००९',
-    title_en: 'Elected MLA from Maval',
-    title_mr: 'मावळचे आमदार म्हणून प्रथमच निवड',
-    desc_en: 'Elected to the Maharashtra Legislative Assembly representing Maval constituency.',
-    desc_mr: 'मावळ विधानसभा मतदारसंघातून पहिल्यांदा आमदार म्हणून लोकप्रतिनिधित्व सुरू केले.',
+    year_en: '2004–2009',
+    year_mr: '२००४–२००९',
+    title_en: 'President, BJP Yuva Morcha (Maval)',
+    title_mr: 'भाजपा युवा मोर्चा अध्यक्ष — मावळ तालुका',
+    desc_en: 'Built youth networks across Maval villages before serving as State BJYM Vice President & BJP Maharashtra General Secretary.',
+    desc_mr: 'मावळ तालुका युवा मोर्चा अध्यक्ष, नंतर महाराष्ट्र प्रदेश युवा मोर्चा उपाध्यक्ष (२०१०) व भाजप प्रदेश सरचिटणीस (२०१३).',
   },
   {
-    year_en: '2014',
-    year_mr: '२०१४',
-    title_en: 'Re-elected MLA',
-    title_mr: 'सलग दुसऱ्यांदा आमदार म्हणून फेरनिवड',
-    desc_en: 'Re-elected for a second consecutive term in the Legislative Assembly.',
-    desc_mr: 'मावळच्या मतदारांच्या विश्वासाने सलग दुसऱ्यांदा विधानसभेत फेरनिवड झाली.',
+    year_en: '2009 & 2014',
+    year_mr: '२००९ व २०१४',
+    title_en: 'Two-Term MLA (Maval) & Party Whip',
+    title_mr: 'सलग दोन वेळा मावळ आमदार व पक्षप्रतोद',
+    desc_en: 'Won Maval Assembly in 2009 (15,000 margin) & 2014 (28,001 margin), later named Party Whip & Pune District BJP President.',
+    desc_mr: '२००९ (१५,०००) व २०१४ (२८,००१ मताधिक्य) मध्ये आमदार; डिसेंबर २०१४ मध्ये भाजप पक्षप्रतोद व २०१६ मध्ये पुणे जिल्हाध्यक्ष.',
   },
   {
     year_en: '2019',
     year_mr: '२०१९',
-    title_en: 'Served as Minister of State',
+    title_en: 'Minister of State, Maharashtra',
     title_mr: 'महाराष्ट्र शासन राज्यमंत्रिपद',
-    desc_en: 'Appointed Minister of State in Maharashtra, holding key developmental portfolios.',
-    desc_mr: 'महाराष्ट्र शासनात राज्यमंत्री म्हणून कामगार, पर्यावरण व पुनर्वसन खात्यांचा कार्यभार सांभाळला.',
+    desc_en: 'Served as Minister of State (Labour, Environment, Relief & Rehab) and elected President of Nutan Maharashtra Vidya Prasarak Mandal.',
+    desc_mr: 'महाराष्ट्र राज्यमंत्री म्हणून जबाबदारी आणि नूतन महाराष्ट्र विद्या प्रसारक मंडळाच्या अध्यक्षपदी (२०१९ व २०२४) निवड.',
+  },
+  {
+    year_en: '2021–2023',
+    year_mr: '२०२१–२०२३',
+    title_en: 'Prabhari, State Convenor & VP (BJP)',
+    title_mr: 'जिल्हा प्रभारी, संयोजक व प्रदेश उपाध्यक्ष',
+    desc_en: 'Served as Solapur District Prabhari, Sanquelim (Goa) Prabhari, Lok Sabha Pravas Convenor, and BJP Maharashtra Vice President.',
+    desc_mr: 'सोलापूर प्रभारी, गोवा साखळी प्रभारी, लोकसभा प्रवास राज्य संयोजक व भारतीय जनता पार्टी महाराष्ट्र प्रदेश उपाध्यक्ष.',
+  },
+  {
+    year_en: '2025–2026',
+    year_mr: '२०२५–२०२६',
+    title_en: 'State Council & Jaipur Poll Duty',
+    title_mr: 'राज्य परिषद सदस्य व जयपूर निवडणूक जबाबदारी',
+    desc_en: 'Elected BJP Maharashtra State Council Member (2025) and successfully led Jaipur Municipal Corporation election duties (2026).',
+    desc_mr: '२०२५ मध्ये भाजप महाराष्ट्र प्रदेश राज्य परिषद सदस्य म्हणून निवड व २०२६ मध्ये जयपूर महानगरपालिका निवडणूक जबाबदारी पार पाडली.',
   },
 ];
 
@@ -64,7 +89,7 @@ export function AboutIntroSection({ section }: AboutIntroSectionProps) {
   const { isMarathi } = useLanguage();
   const current = section || defaultSection;
 
-  const defaultPortrait = '/images/bala-bhegade-portrait.png';
+  const defaultPortrait = '/images/curated/about/bala-bhegade-podium-portrait.jpg';
 
   const [resolvedImageUrl, setResolvedImageUrl] = useState<string>(() => {
     const raw = current?.image_url;
@@ -91,9 +116,15 @@ export function AboutIntroSection({ section }: AboutIntroSectionProps) {
 
     getAboutPageData().then((aboutData) => {
       if (aboutData?.milestones && aboutData.milestones.length > 0) {
-        const mapped: MilestoneItem[] = aboutData.milestones.slice(0, 3).map((m) => ({
+        // Feature representative milestones up to 2026 when displaying the homepage summary
+        const list = aboutData.milestones;
+        const picked =
+          list.length > 6
+            ? [list[1], list[2], list[5], list[8], list[13], list[list.length - 1]].filter(Boolean)
+            : list.slice(0, 6);
+        const mapped: MilestoneItem[] = picked.map((m) => ({
           year_en: m.year,
-          year_mr: m.year,
+          year_mr: toMarathiYear(m.year),
           title_en: m.title_en,
           title_mr: m.title_mr,
           desc_en: m.description_en,
@@ -139,8 +170,8 @@ export function AboutIntroSection({ section }: AboutIntroSectionProps) {
   const customBio = useAutoTranslate(rawBioEn, rawBioMr);
 
   const defaultBioPara1 = isMarathi
-    ? 'संजय (बाळा) विश्वनाथ भेगडे हे पुणे जिल्ह्यातील मावळ परिसरातील ज्येष्ठ राजकीय नेते आहेत. तळागाळातील युवा संघटनात्मक कार्यातून सार्वजनिक जीवनाची सुरुवात करून त्यांनी २००९ आणि २०१४ अशा सलग दोन विधानसभा निवडणुकांमध्ये मावळ मतदारसंघाचे प्रतिनिधित्व केले.'
-    : 'Sanjay (Bala) Vishwanath Bhegade is a seasoned political leader from Maval taluka in Pune district, Maharashtra. Commencing his public journey through grassroots youth organisation, he was elected to represent the Maval constituency in the Maharashtra Legislative Assembly for two consecutive terms (2009–2019).';
+    ? 'संजय (बाळा) विश्वनाथराव भेगडे हे पुणे जिल्ह्यातील मावळ परिसरातील ज्येष्ठ राजकीय नेते आहेत. तळागाळातील युवा संघटनात्मक कार्यातून सार्वजनिक जीवनाची सुरुवात करून त्यांनी २००९ आणि २०१४ अशा सलग दोन विधानसभा निवडणुकांमध्ये मावळ मतदारसंघाचे प्रतिनिधित्व केले.'
+    : 'Sanjay (Bala) Vishwanathrao Bhegade is a seasoned political leader from Maval taluka in Pune district, Maharashtra. Commencing his public journey through grassroots youth organisation, he was elected to represent the Maval constituency in the Maharashtra Legislative Assembly for two consecutive terms (2009–2019).';
 
   const defaultBioPara2 = isMarathi
     ? 'जून २०१९ मध्ये त्यांची महाराष्ट्र शासनाच्या राज्यमंत्रीपदी नियुक्ती झाली; या काळात त्यांनी कामगार, पर्यावरण, मदत व पुनर्वसन तसेच भूकंप पुनर्वसन खात्यांची जबाबदारी सांभाळली. आपल्या संपूर्ण सार्वजनिक वाटचालीत त्यांनी मावळ परिसरातील खेड्यापाड्यांशी, शहरांशी आणि नागरिकांशी निरंतर संवाद जपला आहे.'
@@ -171,8 +202,12 @@ export function AboutIntroSection({ section }: AboutIntroSectionProps) {
             className="lg:col-span-5 flex flex-col items-center lg:items-start"
           >
             <div className="w-full max-w-md lg:max-w-none">
-              {/* Refined Photographic Frame */}
+              {/* Refined Photographic Frame with Orange & Green accent bar */}
               <div className="relative rounded-xl overflow-hidden bg-warmWhite-200 border border-charcoal-200 shadow-md aspect-[4/5] w-full">
+                <div className="absolute top-0 inset-x-0 h-1.5 flex z-10">
+                  <div className="w-1/2 bg-saffron-500" />
+                  <div className="w-1/2 bg-green-500" />
+                </div>
                 <img
                   src={resolvedImageUrl}
                   alt={isMarathi ? 'संजय (बाळा) भेगडे' : 'Sanjay (Bala) Bhegade'}
@@ -189,8 +224,12 @@ export function AboutIntroSection({ section }: AboutIntroSectionProps) {
 
               {/* Verified Editorial Caption below photograph */}
               <div className="mt-4 pt-3.5 border-t border-charcoal-200 text-left">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-green-50 border border-green-200 text-[11px] font-semibold text-green-700 mb-2">
+                  <LotusIcon variant="bjp" className="w-3.5 h-3.5" />
+                  <span>{isMarathi ? 'भारतीय जनता पक्ष • मावळ' : 'Bharatiya Janata Party • Maval'}</span>
+                </div>
                 <h3 className="font-heading font-bold text-base sm:text-lg text-charcoal-900 leading-snug">
-                  {isMarathi ? 'संजय (बाळा) विश्वनाथ भेगडे' : 'Sanjay (Bala) Vishwanath Bhegade'}
+                  {isMarathi ? 'संजय (बाळा) विश्वनाथराव भेगडे' : 'Sanjay (Bala) Vishwanathrao Bhegade'}
                 </h3>
                 <p className="text-xs sm:text-sm text-charcoal-600 mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 leading-relaxed">
                   <span className="font-semibold text-saffron-700">
@@ -248,66 +287,100 @@ export function AboutIntroSection({ section }: AboutIntroSectionProps) {
             {/* Political Journey Timeline (Replacing stat cards)       */}
             {/* ======================================================= */}
             <div className="w-full mb-9 pt-6 border-t border-charcoal-200/80">
-              <div className="flex items-center gap-2 mb-5">
-                <span className="w-2 h-2 rounded-full bg-saffron-500" />
-                <h4 className="text-xs font-bold uppercase tracking-wider text-charcoal-700">
-                  {isMarathi ? 'प्रमुख राजकीय टप्पे' : 'Key Legislative Milestones'}
-                </h4>
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
+                <div className="flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-saffron-500 to-green-500" />
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-charcoal-700">
+                    {isMarathi ? 'राजकीय व संघटनात्मक टप्पे (२००४–२०२६)' : 'Political & Party Milestones (2004–2026)'}
+                  </h4>
+                </div>
+                <Link
+                  to="/about#timeline"
+                  className="text-xs font-semibold text-green-700 hover:text-saffron-600 inline-flex items-center gap-1 transition-colors"
+                >
+                  <span>{isMarathi ? 'संपूर्ण प्रवास पहा' : 'Full 17-Step Timeline'}</span>
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </Link>
               </div>
 
-              {/* Desktop Horizontal Milestone Sequence */}
-              <div className="hidden sm:grid sm:grid-cols-3 gap-5 relative">
-                {/* Connecting track across cards */}
-                <div
-                  className="absolute top-3.5 left-6 right-6 h-[1.5px] bg-charcoal-200 -z-0"
-                  aria-hidden="true"
-                />
+              {/* Desktop Grid Milestone Sequence */}
+              <div className="hidden sm:grid sm:grid-cols-2 xl:grid-cols-3 gap-x-5 gap-y-6 relative">
+                {timelineItems.map((m, idx) => {
+                  const isGreen = idx % 2 === 1;
+                  return (
+                    <div
+                      key={idx}
+                      className={`relative z-10 flex flex-col items-start rounded-xl bg-white p-4 border border-charcoal-200/80 border-t-2 ${
+                        isGreen ? 'border-t-green-500' : 'border-t-saffron-500'
+                      } shadow-2xs`}
+                    >
+                      <div className="flex items-center gap-2 mb-1.5">
+                        <span
+                          className={`w-6 h-6 rounded-full bg-white border-2 flex items-center justify-center shadow-2xs ${
+                            isGreen ? 'border-green-500' : 'border-saffron-500'
+                          }`}
+                        >
+                          <span
+                            className={`w-2 h-2 rounded-full ${
+                              isGreen ? 'bg-green-600' : 'bg-saffron-600'
+                            }`}
+                          />
+                        </span>
+                        <span
+                          className={`font-heading font-bold text-base lg:text-lg tracking-tight ${
+                            isGreen ? 'text-green-700' : 'text-saffron-600'
+                          }`}
+                        >
+                          {isMarathi ? m.year_mr : m.year_en}
+                        </span>
+                      </div>
 
-                {timelineItems.map((m, idx) => (
-                  <div key={idx} className="relative z-10 flex flex-col items-start pr-1">
-                    {/* Year badge and node */}
-                    <div className="flex items-center gap-2 mb-2">
-                      <span className="w-7 h-7 rounded-full bg-[#FFFDF9] border-2 border-saffron-500 flex items-center justify-center shadow-xs">
-                        <span className="w-2 h-2 rounded-full bg-saffron-600" />
-                      </span>
-                      <span className="font-heading font-bold text-xl lg:text-2xl text-charcoal-900 tracking-tight">
-                        {isMarathi ? m.year_mr : m.year_en}
-                      </span>
+                      <h5 className="font-heading font-semibold text-sm text-charcoal-900 leading-snug mt-0.5">
+                        {isMarathi ? m.title_mr : m.title_en}
+                      </h5>
+                      <p className="text-xs text-charcoal-600 mt-1 leading-relaxed line-clamp-3">
+                        {isMarathi ? m.desc_mr : m.desc_en}
+                      </p>
                     </div>
-
-                    <h5 className="font-heading font-semibold text-sm lg:text-[15px] text-charcoal-900 leading-snug mt-1">
-                      {isMarathi ? m.title_mr : m.title_en}
-                    </h5>
-                    <p className="text-xs sm:text-[13px] text-charcoal-600 mt-1 leading-relaxed">
-                      {isMarathi ? m.desc_mr : m.desc_en}
-                    </p>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
 
               {/* Mobile Vertical Timeline */}
-              <div className="sm:hidden space-y-6 relative pl-6 border-l-2 border-saffron-400/80 ml-2 py-1">
-                {timelineItems.map((m, idx) => (
-                  <div key={idx} className="relative">
-                    {/* Node on vertical line */}
-                    <span
-                      className="absolute -left-[31px] top-0.5 w-5 h-5 rounded-full bg-white border-2 border-saffron-500 flex items-center justify-center shadow-xs"
-                      aria-hidden="true"
-                    >
-                      <span className="w-1.5 h-1.5 rounded-full bg-saffron-600" />
-                    </span>
+              <div className="sm:hidden space-y-5 relative pl-6 border-l-2 border-green-500/80 ml-2 py-1">
+                {timelineItems.map((m, idx) => {
+                  const isGreen = idx % 2 === 1;
+                  return (
+                    <div key={idx} className="relative">
+                      <span
+                        className={`absolute -left-[31px] top-0.5 w-5 h-5 rounded-full bg-white border-2 flex items-center justify-center shadow-xs ${
+                          isGreen ? 'border-green-500' : 'border-saffron-500'
+                        }`}
+                        aria-hidden="true"
+                      >
+                        <span
+                          className={`w-1.5 h-1.5 rounded-full ${
+                            isGreen ? 'bg-green-600' : 'bg-saffron-600'
+                          }`}
+                        />
+                      </span>
 
-                    <span className="font-heading font-bold text-lg text-charcoal-900">
-                      {isMarathi ? m.year_mr : m.year_en}
-                    </span>
-                    <h5 className="font-heading font-semibold text-sm text-charcoal-900 leading-snug mt-0.5">
-                      {isMarathi ? m.title_mr : m.title_en}
-                    </h5>
-                    <p className="text-xs text-charcoal-600 mt-1 leading-relaxed">
-                      {isMarathi ? m.desc_mr : m.desc_en}
-                    </p>
-                  </div>
-                ))}
+                      <span
+                        className={`font-heading font-bold text-base ${
+                          isGreen ? 'text-green-700' : 'text-saffron-600'
+                        }`}
+                      >
+                        {isMarathi ? m.year_mr : m.year_en}
+                      </span>
+                      <h5 className="font-heading font-semibold text-sm text-charcoal-900 leading-snug mt-0.5">
+                        {isMarathi ? m.title_mr : m.title_en}
+                      </h5>
+                      <p className="text-xs text-charcoal-600 mt-1 leading-relaxed">
+                        {isMarathi ? m.desc_mr : m.desc_en}
+                      </p>
+                    </div>
+                  );
+                })}
               </div>
             </div>
 
@@ -366,11 +439,11 @@ export function AboutIntroSection({ section }: AboutIntroSectionProps) {
                   key={pIdx}
                   className="group bg-white rounded-lg border border-charcoal-200 overflow-hidden shadow-xs hover:shadow-md transition-shadow duration-300"
                 >
-                  <div className="aspect-[16/10] overflow-hidden bg-charcoal-100">
+                  <div className="aspect-[3/2] overflow-hidden bg-charcoal-100">
                     <img
                       src={photo.image_url}
                       alt={isMarathi ? photo.caption_mr : photo.caption_en}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      className="w-full h-full object-cover object-[center_20%] group-hover:scale-105 transition-transform duration-500"
                       loading="lazy"
                     />
                   </div>

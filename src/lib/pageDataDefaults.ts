@@ -174,6 +174,26 @@ export interface PrivacyPageData {
   sections: PrivacySectionItem[];
 }
 
+export interface BannerHdPhotoItem {
+  id: string;
+  title_en: string;
+  title_mr: string;
+  category: 'banner' | 'leadership' | 'event' | 'portrait';
+  image_url: string;
+  thumbnail_url?: string;
+  width?: number;
+  height?: number;
+  created_at: string;
+}
+
+export interface BannerHdPhotosData {
+  title_en: string;
+  title_mr: string;
+  subtitle_en: string;
+  subtitle_mr: string;
+  items: BannerHdPhotoItem[];
+}
+
 // ============================================================
 // DEFAULTS
 // ============================================================
@@ -182,15 +202,15 @@ export const DEFAULT_ABOUT_PAGE_DATA: AboutPageData = {
   hero: {
     badge_en: 'Biography & Leadership Journey',
     badge_mr: 'जीवनप्रवास आणि नेतृत्व प्रवास',
-    name_en: 'Sanjay (Bala) Vishwanath Bhegade',
-    name_mr: 'संजय (बाळा) विश्वनाथ भेगडे',
+    name_en: 'Sanjay (Bala) Vishwanathrao Bhegade',
+    name_mr: 'संजय (बाळा) विश्वनाथराव भेगडे',
     title_en: 'Former Minister of State, Maharashtra | Former MLA, Maval (2009–2019)',
     title_mr: 'माजी राज्यमंत्री, महाराष्ट्र शासन | माजी आमदार, मावळ (२००९–२०१९)',
     bio_summary_en:
       'A seasoned public leader associated with Maval in Pune district, Maharashtra. Having served a decade in the Maharashtra Legislative Assembly and as Minister of State, his public journey remains anchored in grassroots constituent service and balanced regional development.',
     bio_summary_mr:
       'पुणे जिल्ह्यातील मावळ परिसराशी संबंधित ज्येष्ठ राजकीय नेते. महाराष्ट्र विधानसभेत सलग दहा वर्षे आमदार म्हणून आणि राज्यमंत्री म्हणून कार्य केल्यानंतरही, तळागाळातील नागरिकांशी थेट संवाद आणि प्रादेशिक विकासासाठी ते सातत्याने कार्यरत आहेत.',
-    profile_image: '/images/bala-bhegade-portrait.png',
+    profile_image: '/images/curated/about/bala-bhegade-podium-portrait.jpg',
     stat_terms: 2,
     stat_terms_label_en: 'MLA, Maval (2009–2019)',
     stat_terms_label_mr: 'मावळ आमदार (२००९–२०१९)',
@@ -206,8 +226,8 @@ export const DEFAULT_ABOUT_PAGE_DATA: AboutPageData = {
       'संकल्प मावळच्या सर्वांगीण विकासाचा — True leadership is rooted in continuous dialogue with the people, understanding grassroots priorities, and working transparently for balanced regional progress.',
     text_mr:
       'संकल्प मावळच्या सर्वांगीण विकासाचा — जनतेशी अखंड संवाद, तळागाळातील समस्यांची जाण आणि सर्वांगीण विकासासाठी पारदर्शक कार्य हीच जनसेवेची खरी व्याख्या आहे.',
-    author_en: 'Sanjay (Bala) Vishwanath Bhegade',
-    author_mr: 'संजय (बाळा) विश्वनाथ भेगडे',
+    author_en: 'Sanjay (Bala) Vishwanathrao Bhegade',
+    author_mr: 'संजय (बाळा) विश्वनाथराव भेगडे',
   },
   chapters: [
     {
@@ -215,9 +235,9 @@ export const DEFAULT_ABOUT_PAGE_DATA: AboutPageData = {
       title_en: 'Political Journey & Legislative Mandate (2009–2019)',
       title_mr: 'राजकीय प्रवास व विधिमंडळ कार्यकाळ (२००९–२०१९)',
       content_en:
-        'Sanjay (Bala) Vishwanath Bhegade is a political figure associated with Maval in Pune district, Maharashtra. He began his reported political journey through youth organisation work in 2004, serving as president of the Maval taluka Bharatiya Janata Yuva Morcha, dedicated to building active youth networks across regional villages.\n\nIn 2009, he contested and won the Maharashtra Legislative Assembly election from the Maval constituency. Re-elected with an overwhelming mandate in 2014, he served a decade as Member of the Legislative Assembly, continuously raising regional developmental requirements, rural road connectivity, and community issues on the floor of the House.',
+        'Sanjay (Bala) Vishwanathrao Bhegade is a political figure associated with Maval in Pune district, Maharashtra. He began his reported political journey through youth organisation work in 2004, serving as president of the Maval taluka Bharatiya Janata Yuva Morcha, dedicated to building active youth networks across regional villages.\n\nIn 2009, he contested and won the Maharashtra Legislative Assembly election from the Maval constituency. Re-elected with an overwhelming mandate in 2014, he served a decade as Member of the Legislative Assembly, continuously raising regional developmental requirements, rural road connectivity, and community issues on the floor of the House.',
       content_mr:
-        'संजय (बाळा) विश्वनाथ भेगडे हे पुणे जिल्ह्यातील मावळ परिसराशी संबंधित प्रमुख राजकीय नेते आहेत. त्यांनी २००४ मध्ये युवा संघटनेच्या माध्यमातून राजकीय प्रवासाला सुरुवात केली. मावळ तालुका भारतीय जनता युवा मोर्चाच्या अध्यक्षपदावरून त्यांनी ग्रामीण भागातील तरुणांचे सशक्त संघटन उभे केले.\n\n२००९ च्या विधानसभा निवडणुकीत मावळ मतदारसंघातून ते पहिल्यांदा आमदार म्हणून निवडून आले. त्यानंतर २०१४ मध्ये जनतेने त्यांच्यावर पुन्हा विश्वास दाखवत त्यांना सलग दुसऱ्यांदा विधानसभेत पाठवले. या दहा वर्षांच्या कार्यकाळात त्यांनी मावळच्या ग्रामीण व नागरी भागातील विविध विकासप्रश्नांना विधिमंडळात वाचा फोडली.',
+        'संजय (बाळा) विश्वनाथराव भेगडे हे पुणे जिल्ह्यातील मावळ परिसराशी संबंधित प्रमुख राजकीय नेते आहेत. त्यांनी २००४ मध्ये युवा संघटनेच्या माध्यमातून राजकीय प्रवासाला सुरुवात केली. मावळ तालुका भारतीय जनता युवा मोर्चाच्या अध्यक्षपदावरून त्यांनी ग्रामीण भागातील तरुणांचे सशक्त संघटन उभे केले.\n\n२००९ च्या विधानसभा निवडणुकीत मावळ मतदारसंघातून ते पहिल्यांदा आमदार म्हणून निवडून आले. त्यानंतर २०१४ मध्ये जनतेने त्यांच्यावर पुन्हा विश्वास दाखवत त्यांना सलग दुसऱ्यांदा विधानसभेत पाठवले. या दहा वर्षांच्या कार्यकाळात त्यांनी मावळच्या ग्रामीण व नागरी भागातील विविध विकासप्रश्नांना विधिमंडळात वाचा फोडली.',
     },
     {
       id: 'ch-2',
@@ -230,12 +250,12 @@ export const DEFAULT_ABOUT_PAGE_DATA: AboutPageData = {
     },
     {
       id: 'ch-3',
-      title_en: 'Constituency Public Life & Community Dialogue',
-      title_mr: 'मतदारसंघातील जनसंपर्क व सामाजिक कार्य',
+      title_en: 'Party Organization, State Roles & Social Institutions',
+      title_mr: 'पक्ष संघटनात्मक जबाबदाऱ्या व सामाजिक संस्था कार्य',
       content_en:
-        'Throughout his career, Sanjay (Bala) Bhegade has maintained deep local connections across Talegaon Dabhade, Wadgaon Maval, and rural gram panchayat clusters. In 2023, he was appointed vice-president of the Maharashtra BJP unit. His public engagement continues through direct dialogue with citizens, participation in community forums, and addressing civic priorities.',
+        'Within the Bharatiya Janata Party, Sanjay (Bala) Vishwanathrao Bhegade has shouldered key responsibilities across Pune District, Maharashtra Pradesh, Solapur, Goa (Sanquelim), and Jaipur Municipal Elections in Rajasthan, alongside serving as State Convenor of the Lok Sabha Pravas Yojana and Member of the BJP Maharashtra State Council (2025).\n\nIn the social and educational sphere, he founded the Late Vishwanathrao Bhegade Pratishthan (organizing sports tournaments, blood donation camps, student aid, and the annual Kirtan Mahotsav), Vishwanathrao Bhegade Nagari Sahakari Patasanstha (supporting youth employment and small businesses), Sahyadri English School, and the Samajik General Kamgar Union. He also organized Western Maharashtra’s largest Mega Health Camp in Maval, benefitting over 1,10,000 patients including 6,500 major surgeries and 2,800 free spectacles, along with assistive equipment for Divyang citizens and Career Jatra programs for students.',
       content_mr:
-        'आपल्या संपूर्ण राजकीय प्रवासात संजय (बाळा) भेगडे यांनी तळेगाव दाभाडे, वडगाव मावळ तसेच ग्रामीण भागातील नागरिकांशी थेट संपर्क कायम ठेवला आहे. मे २०२३ मध्ये त्यांची महाराष्ट्र भाजपच्या प्रदेश उपाध्यक्षपदी निवड झाली होती. स्थानिक विकासकामांचा पाठपुरावा, सामाजिक उपक्रम आणि नागरिकांशी निरंतर संवाद हे त्यांच्या सार्वजनिक जीवनाचे वैशिष्ट्य राहिले आहे.',
+        'भारतीय जनता पार्टीमध्ये संजय (बाळा) विश्वनाथराव भेगडे यांनी पुणे जिल्हा अध्यक्ष, प्रदेश सरचिटणीस व उपाध्यक्ष, सोलापूर जिल्हा प्रभारी, गोवा साखळी विधानसभा प्रभारी, लोकसभा प्रवास योजना महाराष्ट्र राज्य संयोजक, महाराष्ट्र प्रदेश राज्य परिषद सदस्य (२०२५) आणि राजस्थानमधील जयपूर महानगरपालिका निवडणूक (२०२६) अशी महत्त्वाची संघटनात्मक पदे यशस्वीरीत्या सांभाळली आहेत.\n\nसामाजिक व शैक्षणिक क्षेत्रात त्यांनी वडिलांच्या नावाने कै. पै. विश्वनाथराव भेगडे प्रतिष्ठान (क्रीडा स्पर्धा, रक्तदान शिबिरे, गरीब-गरजू विद्यार्थ्यांना मदत, वार्षिक कीर्तन महोत्सव), कै. पै. विश्वनाथराव भेगडे नागरी सह. पतसंस्था (युवक रोजगार व व्यवसाय पतपुरवठा), सह्याद्री इंग्लिश स्कूल तसेच सामाजिक जनरल कामगार युनियनची स्थापना केली. मावळ तालुक्यात पश्चिम महाराष्ट्रातील सर्वात मोठे महाआरोग्य शिबिर राबवून १,१०,००० रुग्णांना लाभ (६,५०० मोठ्या शस्त्रक्रिया, २,८०० मोफत चष्मे व दिव्यांग साहित्य वाटप) तसेच विद्यार्थ्यांसाठी करिअर जत्रा उपक्रम आयोजित केले.',
     },
   ],
   values: [
@@ -303,63 +323,207 @@ export const DEFAULT_ABOUT_PAGE_DATA: AboutPageData = {
   milestones: [
     {
       id: 'm-1',
-      year: '2004',
-      title_en: 'Grassroots Political Organisation',
-      title_mr: 'तळागाळातील युवा संघटना कार्य',
+      year: 'RSS & BJP',
+      title_en: 'RSS Swayamsevak & Early BJP Member',
+      title_mr: 'रा. स्व. संघ स्वयंसेवक व भाजपा सदस्यत्व',
       description_en:
-        'Reported start of his political career as president of the Maval taluka Bharatiya Janata Yuva Morcha, dedicated to building youth networks across regional villages.',
+        'Active swayamsevak of the Rashtriya Swayamsevak Sangh (RSS) since childhood with regular shakha attendance, and an early social and organizational member of the Bharatiya Janata Party.',
       description_mr:
-        'मावळ तालुका भारतीय जनता युवा मोर्चाच्या अध्यक्षपदावरून राजकीय प्रवासाची सुरुवात; ग्रामीण भागातील युवकांचे संघटन व समाजकार्य.',
+        'लहानपणापासून राष्ट्रीय स्वयंसेवक संघाचा स्वयंसेवक व नियमित शाखेत उपस्थिती; भाजपाचा प्रथमपासून सक्रिय सामाजिक व संघटनात्मक सदस्य.',
+      tag_en: 'Ideological Foundation',
+      tag_mr: 'वैचारिक पाया',
+    },
+    {
+      id: 'm-2',
+      year: '2004–2009',
+      title_en: 'President, BJP Yuva Morcha (Maval Taluka)',
+      title_mr: 'भाजपा युवा मोर्चा अध्यक्ष — मावळ तालुका',
+      description_en:
+        'Served as President of the Bharatiya Janata Yuva Morcha (BJYM) in Maval taluka, building disciplined youth networks and community outreach across villages.',
+      description_mr:
+        '२००४ ते २००९ या काळात मावळ तालुका भारतीय जनता युवा मोर्चाच्या अध्यक्षपदी कार्यरत राहून ग्रामीण व नागरी भागातील तरुणांचे मजबूत संघटन उभारले.',
       tag_en: 'Youth Leadership',
       tag_mr: 'युवा नेतृत्व',
     },
     {
-      id: 'm-2',
-      year: '2009',
-      title_en: 'First Election to Maharashtra Assembly',
-      title_mr: 'विधानसभेत प्रथमच लोकप्रतिनिधी म्हणून निवड',
-      description_en:
-        'Elected as the Member of Legislative Assembly (MLA) from the Maval constituency, initiating a decade of legislative representation in Maharashtra.',
-      description_mr:
-        'मावळ विधानसभा मतदारसंघातून प्रथमच आमदार म्हणून जनतेचा कौल; विधिमंडळात मतदारसंघाच्या प्रश्नांना प्रभावीपणे मांडण्यास सुरुवात.',
-      tag_en: 'Assembly Mandate',
-      tag_mr: 'विधिमंडळ टप्पा',
-    },
-    {
       id: 'm-3',
-      year: '2014',
-      title_en: 'Second Consecutive Assembly Mandate',
-      title_mr: 'सलग दुसऱ्यांदा विधानसभेत फेरनिवड',
+      year: '2009',
+      title_en: 'First Elected MLA — Maval Constituency',
+      title_mr: 'प्रथम मावळ विधानसभा आमदार म्हणून निवड',
       description_en:
-        'Re-elected to the Maharashtra Legislative Assembly from Maval with a strong public mandate, serving his second consecutive term.',
+        'Elected to the Maharashtra Legislative Assembly for the first time from Maval constituency with a decisive victory margin of 15,000 votes.',
       description_mr:
-        'मावळ मतदारसंघातून सलग दुसऱ्यांदा भरघोस मताधिक्याने फेरनिवड; ग्रामीण व नागरी विकासाला गती देणारे कार्य.',
-      tag_en: 'Re-election',
-      tag_mr: 'दुसरा कार्यकाळ',
+        '२००९ मध्ये मावळ विधानसभा मतदारसंघातून १५,००० मताधिक्याने प्रथमच आमदार म्हणून निवडून येत विधानसभेत मतदारसंघाच्या प्रश्नांना वाचा फोडली.',
+      tag_en: '15,000 Vote Margin',
+      tag_mr: 'मताधिक्य १५,०००',
     },
     {
       id: 'm-4',
-      year: '2019',
-      title_en: 'Minister of State, Government of Maharashtra',
-      title_mr: 'महाराष्ट्र शासन राज्यमंत्रिपद',
+      year: '2010–2012',
+      title_en: 'Vice President, Maharashtra Pradesh BJP Yuva Morcha',
+      title_mr: 'उपाध्यक्ष — महाराष्ट्र प्रदेश भाजपा युवा मोर्चा',
       description_en:
-        'Sworn in on 16 June 2019 as Minister of State in the Government of Maharashtra, holding responsibilities for Labour, Environment, Relief and Rehabilitation, and Earthquake Rehabilitation.',
+        'Appointed State Vice President of the Maharashtra Pradesh Bharatiya Janata Yuva Morcha, mobilizing youth cadres across Maharashtra.',
       description_mr:
-        '१६ जून २०१९ रोजी महाराष्ट्र शासनाच्या राज्यमंत्रीपदी नियुक्ती; कामगार, पर्यावरण, मदत व पुनर्वसन आणि भूकंप पुनर्वसन खात्यांची जबाबदारी सांभाळली.',
-      tag_en: 'State Ministerial Role',
-      tag_mr: 'मंत्रिमंडळ जबाबदारी',
+        '२०१० ते २०१२ दरम्यान महाराष्ट्र प्रदेश भाजपा युवा मोर्चाच्या उपाध्यक्षपदी कार्यरत राहून राज्यभरात युवा संघटन विस्तारले.',
+      tag_en: 'State Youth Wing',
+      tag_mr: 'प्रदेश युवा मोर्चा',
     },
     {
       id: 'm-5',
-      year: '2023',
-      title_en: 'State Party Leadership Appointment',
-      title_mr: 'प्रदेश उपाध्यक्ष, महाराष्ट्र भाजप',
+      year: '2013–2014',
+      title_en: 'General Secretary, BJP Maharashtra Pradesh',
+      title_mr: 'सरचिटणीस — भाजपा महाराष्ट्र प्रदेश',
       description_en:
-        'Appointed Vice President of the Bharatiya Janata Party Maharashtra unit in May 2023, expanding organizational and developmental leadership across the state.',
+        'Served as General Secretary (Sarchitnis) of BJP Maharashtra Pradesh, coordinating state-wide party organization and electoral strategy.',
       description_mr:
-        'मे २०२३ मध्ये महाराष्ट्र प्रदेश भाजपच्या उपाध्यक्षपदी नियुक्ती; राज्यस्तरीय पक्ष संघटन आणि जनसंपर्काची मोठी जबाबदारी.',
-      tag_en: 'Organizational Leadership',
-      tag_mr: 'पक्ष संघटन नेतृत्व',
+        '२०१३ ते २०१४ दरम्यान भारतीय जनता पार्टी महाराष्ट्र प्रदेश सरचिटणीस म्हणून महत्त्वाची संघटनात्मक जबाबदारी यशस्वीरीत्या सांभाळली.',
+      tag_en: 'State Organization',
+      tag_mr: 'प्रदेश संघटन',
+    },
+    {
+      id: 'm-6',
+      year: '2014',
+      title_en: 'Re-Elected MLA — Maval Constituency',
+      title_mr: 'मावळ विधानसभा आमदार म्हणून फेरनिवड',
+      description_en:
+        'Re-elected to the Maharashtra Legislative Assembly from Maval for a second consecutive term with an increased margin of 28,001 votes.',
+      description_mr:
+        '२०१४ च्या विधानसभा निवडणुकीत २८,००१ मताधिक्यासह सलग दुसऱ्यांदा मावळ विधानसभा मतदारसंघातून आमदार म्हणून दणदणीत फेरनिवड.',
+      tag_en: '28,001 Vote Margin',
+      tag_mr: 'मताधिक्य २८,००१',
+    },
+    {
+      id: 'm-7',
+      year: 'Dec 2014',
+      title_en: 'Appointed BJP Party Whip (Legislative Assembly)',
+      title_mr: 'भा.ज.पा. पक्षप्रतोद म्हणून निवड',
+      description_en:
+        'Elected as the Bharatiya Janata Party Whip in the Maharashtra Legislative Assembly in December 2014.',
+      description_mr:
+        'डिसेंबर २०१४ मध्ये महाराष्ट्र विधानसभेत भारतीय जनता पार्टीच्या पक्षप्रतोदपदी निवड करून विधिमंडळ कामकाजाची महत्त्वपूर्ण धुरा सोपविण्यात आली.',
+      tag_en: 'Party Whip',
+      tag_mr: 'पक्षप्रतोद',
+    },
+    {
+      id: 'm-8',
+      year: 'Jan 2016',
+      title_en: 'President, BJP Pune District',
+      title_mr: 'भा.ज.पा. पुणे जिल्हा अध्यक्ष म्हणून निवड',
+      description_en:
+        'Appointed President of the BJP Pune District unit in January 2016, strengthening organizational reach across talukas in Pune district.',
+      description_mr:
+        'जानेवारी २०१६ मध्ये भारतीय जनता पार्टी पुणे जिल्हा अध्यक्षपदी निवड होऊन जिल्ह्यातील सर्व तालुक्यांमध्ये पक्ष संघटन अधिक भक्कम केले.',
+      tag_en: 'District President',
+      tag_mr: 'जिल्हाध्यक्ष',
+    },
+    {
+      id: 'm-9',
+      year: '2019',
+      title_en: 'Minister of State, Government of Maharashtra',
+      title_mr: 'महाराष्ट्र राज्याचा राज्यमंत्री म्हणून निवड',
+      description_en:
+        'Inducted into the Maharashtra State Cabinet as Minister of State in 2019, holding portfolios including Labour, Environment, Relief & Rehabilitation, and Earthquake Rehabilitation.',
+      description_mr:
+        'सन २०१९ मध्ये महाराष्ट्र राज्याच्या राज्यमंत्रीपदी निवड होऊन कामगार, पर्यावरण, मदत व पुनर्वसन तसेच भूकंप पुनर्वसन या खात्यांचा कार्यभार यशस्वीपणे सांभाळला.',
+      tag_en: 'State Ministerial Role',
+      tag_mr: 'राज्यमंत्रीपद',
+    },
+    {
+      id: 'm-10',
+      year: '2019',
+      title_en: 'President, Nutan Maharashtra Vidya Prasarak Mandal',
+      title_mr: 'अध्यक्ष — नूतन महाराष्ट्र विद्या प्रसारक मंडळ',
+      description_en:
+        'Elected President of the Nutan Maharashtra Vidya Prasarak Mandal in 2019, advancing quality school, technical, and higher education in Maval.',
+      description_mr:
+        'सन २०१९ मध्ये नूतन महाराष्ट्र विद्या प्रसारक मंडळाच्या अध्यक्षपदी निवड होऊन मावळमधील शैक्षणिक संस्थांच्या प्रगतीला गती दिली.',
+      tag_en: 'Educational Leadership',
+      tag_mr: 'शैक्षणिक नेतृत्व',
+    },
+    {
+      id: 'm-11',
+      year: '2021',
+      title_en: 'BJP In-Charge (Prabhari), Solapur District',
+      title_mr: 'सोलापूर जिल्हा प्रभारी म्हणून निवड',
+      description_en:
+        'Appointed District In-Charge (Prabhari) for Solapur district in 2021 to guide organizational expansion and party coordination.',
+      description_mr:
+        'सन २०२१ मध्ये सोलापूर जिल्हा प्रभारीपदी निवड होऊन जिल्हा पातळीवरील पक्ष संघटन व समन्वयाची जबाबदारी पार पाडली.',
+      tag_en: 'District Prabhari',
+      tag_mr: 'जिल्हा प्रभारी',
+    },
+    {
+      id: 'm-12',
+      year: '2022',
+      title_en: 'Election In-Charge, Sanquelim Assembly (Goa)',
+      title_mr: 'गोवा साखळी विधानसभा मतदारसंघ प्रभारी',
+      description_en:
+        'Entrusted with responsibility as Assembly Constituency In-Charge (Prabhari) for Sanquelim (Sakhali) in Goa in 2022.',
+      description_mr:
+        'सन २०२२ मध्ये गोवा राज्यातील साखळी विधानसभा मतदारसंघाच्या प्रभारीपदी निवड करून निवडणूक संघटनात्मक जबाबदारी यशस्वीरीत्या पार पाडली.',
+      tag_en: 'National Outreach (Goa)',
+      tag_mr: 'गोवा मतदारसंघ प्रभारी',
+    },
+    {
+      id: 'm-13',
+      year: '2023',
+      title_en: 'State Convenor, Lok Sabha Pravas Yojana Maharashtra',
+      title_mr: 'लोकसभा प्रवास योजना — महाराष्ट्र राज्य संयोजक',
+      description_en:
+        'Selected as Maharashtra State Convenor (Sanyojak) for the BJP Lok Sabha Pravas Yojana in 2023, coordinating outreach across parliamentary constituencies.',
+      description_mr:
+        'सन २०२३ मध्ये लोकसभा प्रवास योजनेच्या महाराष्ट्र राज्य संयोजकपदी निवड होऊन राज्यातील लोकसभा मतदारसंघांमध्ये संघटनात्मक प्रवास व मोहिमांचे नेतृत्व केले.',
+      tag_en: 'State Convenor',
+      tag_mr: 'राज्य संयोजक',
+    },
+    {
+      id: 'm-14',
+      year: '2023',
+      title_en: 'Vice President, BJP Maharashtra Pradesh',
+      title_mr: 'भा.ज.पा. महाराष्ट्र प्रदेश उपाध्यक्ष म्हणून निवड',
+      description_en:
+        'Appointed State Vice President of the Bharatiya Janata Party Maharashtra Pradesh in 2023, leading state-level organizational initiatives.',
+      description_mr:
+        'सन २०२३ मध्ये भारतीय जनता पार्टी महाराष्ट्र प्रदेश उपाध्यक्षपदी निवड होऊन राज्यस्तरीय पक्ष संघटना व लोकसंपर्काची मोठी जबाबदारी स्वीकारली.',
+      tag_en: 'State Vice President',
+      tag_mr: 'प्रदेश उपाध्यक्ष',
+    },
+    {
+      id: 'm-15',
+      year: '2024',
+      title_en: 'Re-Elected President, Nutan Maharashtra Vidya Prasarak Mandal',
+      title_mr: 'पुनःश्च अध्यक्ष — नूतन महाराष्ट्र विद्या प्रसारक मंडळ',
+      description_en:
+        'Re-elected as President of Nutan Maharashtra Vidya Prasarak Mandal in 2024, continuing sustained leadership in education and student welfare.',
+      description_mr:
+        'सन २०२४ मध्ये नूतन महाराष्ट्र विद्या प्रसारक मंडळाच्या अध्यक्षपदी पुनःश्च निवड होऊन शैक्षणिक व विद्यार्थी हिताचे उपक्रम पुढे नेले.',
+      tag_en: 'Re-Elected President',
+      tag_mr: 'फेरनिवड अध्यक्ष',
+    },
+    {
+      id: 'm-16',
+      year: '2025',
+      title_en: 'Member, BJP Maharashtra Pradesh State Council',
+      title_mr: 'सदस्य — भारतीय जनता पार्टी महाराष्ट्र प्रदेश राज्य परिषद',
+      description_en:
+        'Elected Member of the Bharatiya Janata Party Maharashtra Pradesh State Council (Rajya Parishad) in 2025.',
+      description_mr:
+        'सन २०२५ मध्ये भारतीय जनता पार्टी, महाराष्ट्र प्रदेश राज्य परिषद सदस्य म्हणून निवड.',
+      tag_en: 'State Council',
+      tag_mr: 'राज्य परिषद सदस्य',
+    },
+    {
+      id: 'm-17',
+      year: '2026',
+      title_en: 'Jaipur Municipal Election Responsibility (Rajasthan)',
+      title_mr: 'जयपूर महानगरपालिका निवडणूक जबाबदारी (राजस्थान)',
+      description_en:
+        'Successfully executed party organizational and election duties for the Jaipur Municipal Corporation elections in Rajasthan in 2026.',
+      description_mr:
+        'सन २०२६ मध्ये राजस्थानमधील जयपूर महानगरपालिका निवडणुकीची पक्षीय संघटनात्मक जबाबदारी यशस्वीरीत्या पार पाडली.',
+      tag_en: 'Election Stewardship',
+      tag_mr: 'निवडणूक जबाबदारी',
     },
   ],
   bottom_cta: {
@@ -453,7 +617,7 @@ export const DEFAULT_PUBLIC_WORK_PAGE_DATA: PublicWorkPageData = {
         'Established a citizen assistance center at Talegaon Dabhade to make central and state government welfare schemes accessible to the public, assist in application documentation, and track service delivery to the grassroots.',
       description_mr:
         'केंद्र व राज्य शासनाच्या जनकल्याणकारी योजना सामान्य नागरिकांपर्यंत पोहोचवण्यासाठी, अर्जांची पूर्तता करण्यासाठी आणि योजनांचा थेट लाभ मिळवून देण्यासाठी तळेगाव दाभाडे येथे मदत केंद्र सुरू केले.',
-      image_url: '',
+      image_url: '/images/curated/work/admin-welfare-meeting.jpg',
       metrics_en: 'Talegaon Dabhade information center for central and state schemes',
       metrics_mr: 'तळेगाव दाभाडे येथे केंद्र व राज्य योजनांचे माहिती केंद्र',
       status: 'historical',
@@ -489,7 +653,7 @@ export const DEFAULT_PUBLIC_WORK_PAGE_DATA: PublicWorkPageData = {
         'Continuous advocacy for asphalt road networks and bridge connectivity linking agricultural wadis and remote villages across Maval taluka to major trade and transit corridors.',
       description_mr:
         'मावळ तालुक्यातील दुर्गम शेतकरी वाड्या-वस्त्यांना मुख्य बाजारपेठेशी जोडणाऱ्या पक्क्या डांबरी रस्त्यांचे जाळे आणि पुलांच्या कामांसाठी सातत्यपूर्ण प्रशासकीय पाठपुरावा.',
-      image_url: '/images/placeholder-work-1.jpg',
+      image_url: '/images/curated/work/infra-road-plaque.jpg',
       metrics_en: 'Maval Constituency Connectivity Focus',
       metrics_mr: 'मावळ विधानसभा ग्रामीण दळणवळण कार्यक्षेत्र',
       status: 'completed',
@@ -505,7 +669,7 @@ export const DEFAULT_PUBLIC_WORK_PAGE_DATA: PublicWorkPageData = {
         'Strengthening primary healthcare centers (PHCs) and community outreach camps to provide essential medicines, health screenings, and medical aid across rural Maval.',
       description_mr:
         'प्राथमिक आरोग्य केंद्रांचे सक्षमीकरण आणि मोफत आरोग्य तपासणी शिबिरांच्या माध्यमातून ग्रामीण भागातील नागरिकांना दर्जेदार वैद्यकीय सेवा उपलब्ध करून देणे.',
-      image_url: '/images/placeholder-work-2.jpg',
+      image_url: '/images/curated/work/healthcare-mobile-clinic.jpg',
       metrics_en: 'Primary Health & Diagnostic Access',
       metrics_mr: 'प्राथमिक आरोग्य व तपासणी सुविधा',
       status: 'active',
@@ -521,7 +685,7 @@ export const DEFAULT_PUBLIC_WORK_PAGE_DATA: PublicWorkPageData = {
         'Promoting improved infrastructure in Zilla Parishad schools, supporting digital learning tools, and establishing local study libraries for competitive exam students.',
       description_mr:
         'जिल्हा परिषद शाळांच्या भौतिक सुविधांचा विकास, डिजिटल शिक्षणास प्रोत्साहन आणि स्पर्धा परीक्षांच्या विद्यार्थ्यांसाठी स्थानिक अभ्यासिकांची उभारणी.',
-      image_url: '/images/placeholder-work-3.jpg',
+      image_url: '/images/curated/work/education-computer-lab.jpg',
       metrics_en: 'Educational Infrastructure Support',
       metrics_mr: 'शैक्षणिक सुविधा सक्षमीकरण',
       status: 'active',
@@ -537,7 +701,7 @@ export const DEFAULT_PUBLIC_WORK_PAGE_DATA: PublicWorkPageData = {
         'Advocating watershed management, desilting of local water bodies, and check-dam constructions to strengthen irrigation support for farmers and stabilize regional water levels.',
       description_mr:
         'शेतकऱ्यांच्या सिंचन सुविधेसाठी आणि भूजल पातळी सुधारण्यासाठी बंधारे, तलाव खोलीकरण व जलसंधारण कामांवर सातत्यपूर्ण भर.',
-      image_url: '/images/placeholder-work-4.jpg',
+      image_url: '/images/curated/work/water-gahunje-scheme.jpg',
       metrics_en: 'Watershed & Water Resource Stewardship',
       metrics_mr: 'जलसंधारण व जलस्रोत संवर्धन',
       status: 'active',
@@ -553,7 +717,7 @@ export const DEFAULT_PUBLIC_WORK_PAGE_DATA: PublicWorkPageData = {
         'Facilitating vocational skill workshops, recruitment career fairs, and entrepreneurial orientation for educated youth residing in taluka villages and townships.',
       description_mr:
         'मावळ परिसरातील सुशिक्षित बेरोजगार तरुणांसाठी व्यावसायिक कौशल्य कार्यशाळा, रोजगार मेळावे आणि उद्योजकता मार्गदर्शन सत्रे.',
-      image_url: '/images/placeholder-work-1.jpg',
+      image_url: '/images/curated/work/youth-auditorium.jpg',
       metrics_en: 'Taluka Skill Empowerment Outreach',
       metrics_mr: 'तालुका युवा कौशल्य उपक्रम',
       status: 'ongoing',
@@ -569,7 +733,7 @@ export const DEFAULT_PUBLIC_WORK_PAGE_DATA: PublicWorkPageData = {
         'Supporting Mahila Bachat Gats (self-help groups) with institutional finance linkage, exhibition stalls for regional products, and legal-health awareness programs.',
       description_mr:
         'महिला बचत गटांना बँक अर्थसहाय्य, स्थानिक उत्पादनांच्या विक्रीसाठी प्रदर्शने आणि महिला आरोग्य व हक्क जनजागृती मोहिमा.',
-      image_url: '/images/placeholder-work-2.jpg',
+      image_url: '/images/curated/work/women-bhavan-bhumipujan.jpg',
       metrics_en: 'Women Self-Reliance Networks',
       metrics_mr: 'महिला स्वयंसहाय्यता नेटवर्क',
       status: 'completed',
@@ -585,7 +749,7 @@ export const DEFAULT_PUBLIC_WORK_PAGE_DATA: PublicWorkPageData = {
         'Follow-up with irrigation and power utilities to maintain stable daytime agricultural power supply, transformer installations, and subsidized seed-fertilizer distribution drives.',
       description_mr:
         'शेतकऱ्यांसाठी दिवसा अखंड कृषी वीजपुरवठा, नवीन ट्रान्सफॉर्मर बसवणे आणि अनुदानावरील बी-बियाणे व खते वाटपासाठी प्रशासकीय समन्वय.',
-      image_url: '/images/placeholder-work-3.jpg',
+      image_url: '/images/curated/work/agriculture-apmc.jpg',
       metrics_en: 'Agrarian Community Service',
       metrics_mr: 'कृषी समुदाय सेवा',
       status: 'active',
@@ -601,7 +765,7 @@ export const DEFAULT_PUBLIC_WORK_PAGE_DATA: PublicWorkPageData = {
         'Encouraging solar-powered street lighting installations across gram panchayats, community parks, and temple complexes for sustainable clean illumination.',
       description_mr:
         'ग्रामपंचायती, सार्वजनिक उद्याने आणि तीर्थक्षेत्रांच्या परिसरात सौर पथदिवे बसवून पर्यावरणपूरक स्वच्छ ऊर्जेला प्रोत्साहन.',
-      image_url: '/images/placeholder-work-4.jpg',
+      image_url: '/images/curated/work/clean-green-plantation.jpg',
       metrics_en: 'Eco-Friendly Regional Energy',
       metrics_mr: 'पर्यावरणपूरक ऊर्जा विकास',
       status: 'active',
@@ -745,6 +909,402 @@ export const DEFAULT_PRIVACY_PAGE_DATA: PrivacyPageData = {
         'If you have any questions regarding this Privacy Policy, wish to update your contact information, or request the removal of any submitted inquiry from our constituent database, please contact our administrative desk at contact@balabhegade.in or visit the public relations office.',
       content_mr:
         'या गोपनीयता धोरणाबाबत काही शंका असल्यास अथवा आपल्या संपर्क माहितीमध्ये सुधारणा करायची असल्यास कृपया contact@balabhegade.in वर ईमेल पाठवा अथवा जनसंपर्क कार्यालयाशी संपर्क साधा.',
+    },
+  ],
+};
+
+export const DEFAULT_BANNER_HD_PHOTOS_DATA: BannerHdPhotosData = {
+  title_en: 'Banner HD Photos',
+  title_mr: 'बॅनर एचडी फोटो',
+  subtitle_en:
+    'Official high-resolution portraits and public gathering photographs curated for banners, hoardings, and print designs. Click download on any photo for full HD quality.',
+  subtitle_mr:
+    'बॅनर, होर्डिंग्ज आणि डिझाइनसाठी अधिकृत उच्च-गुणवत्तेची छायाचित्रे. पूर्ण एचडी गुणवत्तेतील फोटो मिळवण्यासाठी कोणत्याही फोटोवरील डाउनलोड बटणावर क्लिक करा.',
+  items: [
+    {
+      id: 'bhd-01',
+      title_en: 'Formal Studio Portrait 01 (Black Waistcoat)',
+      title_mr: 'औपचारिक स्टुडिओ छायाचित्र 01 (काळे जॅकेट)',
+      category: 'banner',
+      image_url: '/images/banner-hd/full/banner-hd-01-0Z8A5156.jpg',
+      thumbnail_url: '/images/banner-hd/thumbs/banner-hd-01-0Z8A5156.jpg',
+      width: 4480,
+      height: 6720,
+      created_at: '2026-12-10T12:00:00.000Z',
+    },
+    {
+      id: 'bhd-02',
+      title_en: 'Formal Studio Portrait 02 (Black Waistcoat)',
+      title_mr: 'औपचारिक स्टुडिओ छायाचित्र 02 (काळे जॅकेट)',
+      category: 'banner',
+      image_url: '/images/banner-hd/full/banner-hd-02-0Z8A5175.jpg',
+      thumbnail_url: '/images/banner-hd/thumbs/banner-hd-02-0Z8A5175.jpg',
+      width: 4480,
+      height: 6720,
+      created_at: '2026-12-10T12:00:00.000Z',
+    },
+    {
+      id: 'bhd-03',
+      title_en: 'Ministerial Office Portrait 03',
+      title_mr: 'कार्यालयीन कामकाज छायाचित्र 03',
+      category: 'leadership',
+      image_url: '/images/banner-hd/full/banner-hd-03-0Z8A5190.jpg',
+      thumbnail_url: '/images/banner-hd/thumbs/banner-hd-03-0Z8A5190.jpg',
+      width: 4480,
+      height: 6720,
+      created_at: '2026-12-10T12:00:00.000Z',
+    },
+    {
+      id: 'bhd-04',
+      title_en: 'Ministerial Office Portrait 04',
+      title_mr: 'कार्यालयीन कामकाज छायाचित्र 04',
+      category: 'leadership',
+      image_url: '/images/banner-hd/full/banner-hd-04-0Z8A5204.jpg',
+      thumbnail_url: '/images/banner-hd/thumbs/banner-hd-04-0Z8A5204.jpg',
+      width: 4480,
+      height: 6720,
+      created_at: '2026-12-10T12:00:00.000Z',
+    },
+    {
+      id: 'bhd-05',
+      title_en: 'Official Banner Portrait 05 (Olive Kurta)',
+      title_mr: 'बॅनर एचडी छायाचित्र 05 (हिरवा कुर्ता)',
+      category: 'banner',
+      image_url: '/images/banner-hd/full/banner-hd-05-0Z8A5244.jpg',
+      thumbnail_url: '/images/banner-hd/thumbs/banner-hd-05-0Z8A5244.jpg',
+      width: 4480,
+      height: 6720,
+      created_at: '2026-12-10T12:00:00.000Z',
+    },
+    {
+      id: 'bhd-06',
+      title_en: 'Official Banner Portrait 06 (Olive Kurta)',
+      title_mr: 'बॅनर एचडी छायाचित्र 06 (हिरवा कुर्ता)',
+      category: 'banner',
+      image_url: '/images/banner-hd/full/banner-hd-06-0Z8A5249.jpg',
+      thumbnail_url: '/images/banner-hd/thumbs/banner-hd-06-0Z8A5249.jpg',
+      width: 4480,
+      height: 6720,
+      created_at: '2026-12-10T12:00:00.000Z',
+    },
+    {
+      id: 'bhd-07',
+      title_en: 'Official Banner Portrait 07 (Olive Kurta)',
+      title_mr: 'बॅनर एचडी छायाचित्र 07 (हिरवा कुर्ता)',
+      category: 'banner',
+      image_url: '/images/banner-hd/full/banner-hd-07-0Z8A5250.jpg',
+      thumbnail_url: '/images/banner-hd/thumbs/banner-hd-07-0Z8A5250.jpg',
+      width: 4480,
+      height: 6720,
+      created_at: '2026-12-10T12:00:00.000Z',
+    },
+    {
+      id: 'bhd-08',
+      title_en: 'Official Banner Portrait 08 (Olive Kurta)',
+      title_mr: 'बॅनर एचडी छायाचित्र 08 (हिरवा कुर्ता)',
+      category: 'banner',
+      image_url: '/images/banner-hd/full/banner-hd-08-0Z8A5256.jpg',
+      thumbnail_url: '/images/banner-hd/thumbs/banner-hd-08-0Z8A5256.jpg',
+      width: 4480,
+      height: 6720,
+      created_at: '2026-12-10T12:00:00.000Z',
+    },
+    {
+      id: 'bhd-09',
+      title_en: 'Official Banner Portrait 09 (Olive Kurta)',
+      title_mr: 'बॅनर एचडी छायाचित्र 09 (हिरवा कुर्ता)',
+      category: 'banner',
+      image_url: '/images/banner-hd/full/banner-hd-09-0Z8A5269.jpg',
+      thumbnail_url: '/images/banner-hd/thumbs/banner-hd-09-0Z8A5269.jpg',
+      width: 4480,
+      height: 6720,
+      created_at: '2026-12-10T12:00:00.000Z',
+    },
+    {
+      id: 'bhd-10',
+      title_en: 'Official Banner Portrait 10 (Classic White Kurta)',
+      title_mr: 'बॅनर एचडी छायाचित्र 10 (शुभ्र कुर्ता)',
+      category: 'banner',
+      image_url: '/images/banner-hd/full/banner-hd-10-0Z8A5279.jpg',
+      thumbnail_url: '/images/banner-hd/thumbs/banner-hd-10-0Z8A5279.jpg',
+      width: 4480,
+      height: 6720,
+      created_at: '2026-12-10T12:00:00.000Z',
+    },
+    {
+      id: 'bhd-11',
+      title_en: 'Official Banner Portrait 11 (Classic White Kurta)',
+      title_mr: 'बॅनर एचडी छायाचित्र 11 (शुभ्र कुर्ता)',
+      category: 'banner',
+      image_url: '/images/banner-hd/full/banner-hd-11-0Z8A5285.jpg',
+      thumbnail_url: '/images/banner-hd/thumbs/banner-hd-11-0Z8A5285.jpg',
+      width: 4480,
+      height: 6720,
+      created_at: '2026-12-10T12:00:00.000Z',
+    },
+    {
+      id: 'bhd-12',
+      title_en: 'Official Banner Portrait 12 (Classic White Kurta)',
+      title_mr: 'बॅनर एचडी छायाचित्र 12 (शुभ्र कुर्ता)',
+      category: 'banner',
+      image_url: '/images/banner-hd/full/banner-hd-12-0Z8A5291.jpg',
+      thumbnail_url: '/images/banner-hd/thumbs/banner-hd-12-0Z8A5291.jpg',
+      width: 4480,
+      height: 6720,
+      created_at: '2026-12-10T12:00:00.000Z',
+    },
+    {
+      id: 'bhd-13',
+      title_en: 'Official Banner Portrait 13 (Classic White Kurta)',
+      title_mr: 'बॅनर एचडी छायाचित्र 13 (शुभ्र कुर्ता)',
+      category: 'banner',
+      image_url: '/images/banner-hd/full/banner-hd-13-0Z8A5306.jpg',
+      thumbnail_url: '/images/banner-hd/thumbs/banner-hd-13-0Z8A5306.jpg',
+      width: 4480,
+      height: 6720,
+      created_at: '2026-12-10T12:00:00.000Z',
+    },
+    {
+      id: 'bhd-14',
+      title_en: 'Official Banner Portrait 14 (Classic White Kurta)',
+      title_mr: 'बॅनर एचडी छायाचित्र 14 (शुभ्र कुर्ता)',
+      category: 'banner',
+      image_url: '/images/banner-hd/full/banner-hd-14-0Z8A5312.jpg',
+      thumbnail_url: '/images/banner-hd/thumbs/banner-hd-14-0Z8A5312.jpg',
+      width: 4480,
+      height: 6720,
+      created_at: '2026-12-10T12:00:00.000Z',
+    },
+    {
+      id: 'bhd-15',
+      title_en: 'Official Banner Portrait 15 (Classic White Kurta)',
+      title_mr: 'बॅनर एचडी छायाचित्र 15 (शुभ्र कुर्ता)',
+      category: 'banner',
+      image_url: '/images/banner-hd/full/banner-hd-15-0Z8A5319.jpg',
+      thumbnail_url: '/images/banner-hd/thumbs/banner-hd-15-0Z8A5319.jpg',
+      width: 4480,
+      height: 6720,
+      created_at: '2026-12-10T12:00:00.000Z',
+    },
+    {
+      id: 'bhd-16',
+      title_en: 'Official Banner Portrait 16 (Classic White Kurta)',
+      title_mr: 'बॅनर एचडी छायाचित्र 16 (शुभ्र कुर्ता)',
+      category: 'banner',
+      image_url: '/images/banner-hd/full/banner-hd-16-0Z8A5330.jpg',
+      thumbnail_url: '/images/banner-hd/thumbs/banner-hd-16-0Z8A5330.jpg',
+      width: 4480,
+      height: 6720,
+      created_at: '2026-12-10T12:00:00.000Z',
+    },
+    {
+      id: 'bhd-17',
+      title_en: 'Official Banner Portrait 17 (Navy Waistcoat)',
+      title_mr: 'बॅनर एचडी छायाचित्र 17 (नेव्ही जॅकेट)',
+      category: 'banner',
+      image_url: '/images/banner-hd/full/banner-hd-17-0Z8A5352.jpg',
+      thumbnail_url: '/images/banner-hd/thumbs/banner-hd-17-0Z8A5352.jpg',
+      width: 4480,
+      height: 6720,
+      created_at: '2026-12-10T12:00:00.000Z',
+    },
+    {
+      id: 'bhd-18',
+      title_en: 'Official Banner Portrait 18 (Navy Waistcoat)',
+      title_mr: 'बॅनर एचडी छायाचित्र 18 (नेव्ही जॅकेट)',
+      category: 'banner',
+      image_url: '/images/banner-hd/full/banner-hd-18-0Z8A5359.jpg',
+      thumbnail_url: '/images/banner-hd/thumbs/banner-hd-18-0Z8A5359.jpg',
+      width: 4480,
+      height: 6720,
+      created_at: '2026-12-10T12:00:00.000Z',
+    },
+    {
+      id: 'bhd-19',
+      title_en: 'Official Banner Portrait 19 (Navy Waistcoat)',
+      title_mr: 'बॅनर एचडी छायाचित्र 19 (नेव्ही जॅकेट)',
+      category: 'banner',
+      image_url: '/images/banner-hd/full/banner-hd-19-0Z8A5365.jpg',
+      thumbnail_url: '/images/banner-hd/thumbs/banner-hd-19-0Z8A5365.jpg',
+      width: 4480,
+      height: 6720,
+      created_at: '2026-12-10T12:00:00.000Z',
+    },
+    {
+      id: 'bhd-20',
+      title_en: 'Official Banner Portrait 20 (Navy Waistcoat)',
+      title_mr: 'बॅनर एचडी छायाचित्र 20 (नेव्ही जॅकेट)',
+      category: 'banner',
+      image_url: '/images/banner-hd/full/banner-hd-20-0Z8A5377.jpg',
+      thumbnail_url: '/images/banner-hd/thumbs/banner-hd-20-0Z8A5377.jpg',
+      width: 4480,
+      height: 6720,
+      created_at: '2026-12-10T12:00:00.000Z',
+    },
+    {
+      id: 'bhd-21',
+      title_en: 'Official Banner Portrait 21 (Grey Waistcoat)',
+      title_mr: 'बॅनर एचडी छायाचित्र 21 (राखाडी जॅकेट)',
+      category: 'banner',
+      image_url: '/images/banner-hd/full/banner-hd-21-0Z8A5379.jpg',
+      thumbnail_url: '/images/banner-hd/thumbs/banner-hd-21-0Z8A5379.jpg',
+      width: 4480,
+      height: 6720,
+      created_at: '2026-12-10T12:00:00.000Z',
+    },
+    {
+      id: 'bhd-22',
+      title_en: 'Official Banner Portrait 22 (Grey Waistcoat)',
+      title_mr: 'बॅनर एचडी छायाचित्र 22 (राखाडी जॅकेट)',
+      category: 'banner',
+      image_url: '/images/banner-hd/full/banner-hd-22-0Z8A5394.jpg',
+      thumbnail_url: '/images/banner-hd/thumbs/banner-hd-22-0Z8A5394.jpg',
+      width: 4480,
+      height: 6720,
+      created_at: '2026-12-10T12:00:00.000Z',
+    },
+    {
+      id: 'bhd-23',
+      title_en: 'Official Banner Portrait 23 (Grey Waistcoat)',
+      title_mr: 'बॅनर एचडी छायाचित्र 23 (राखाडी जॅकेट)',
+      category: 'banner',
+      image_url: '/images/banner-hd/full/banner-hd-23-0Z8A5401.jpg',
+      thumbnail_url: '/images/banner-hd/thumbs/banner-hd-23-0Z8A5401.jpg',
+      width: 4480,
+      height: 6720,
+      created_at: '2026-12-10T12:00:00.000Z',
+    },
+    {
+      id: 'bhd-24',
+      title_en: 'Official Banner Portrait 24 (Grey Waistcoat)',
+      title_mr: 'बॅनर एचडी छायाचित्र 24 (राखाडी जॅकेट)',
+      category: 'banner',
+      image_url: '/images/banner-hd/full/banner-hd-24-0Z8A5403.jpg',
+      thumbnail_url: '/images/banner-hd/thumbs/banner-hd-24-0Z8A5403.jpg',
+      width: 4480,
+      height: 6720,
+      created_at: '2026-12-10T12:00:00.000Z',
+    },
+    {
+      id: 'bhd-25',
+      title_en: 'Official Banner Portrait 25 (Beige Waistcoat)',
+      title_mr: 'बॅनर एचडी छायाचित्र 25 (सोनेरी जॅकेट)',
+      category: 'banner',
+      image_url: '/images/banner-hd/full/banner-hd-25-0Z8A5512.jpg',
+      thumbnail_url: '/images/banner-hd/thumbs/banner-hd-25-0Z8A5512.jpg',
+      width: 4480,
+      height: 6720,
+      created_at: '2026-12-10T12:00:00.000Z',
+    },
+    {
+      id: 'bhd-26',
+      title_en: 'Official Banner Portrait 26 (Beige Waistcoat)',
+      title_mr: 'बॅनर एचडी छायाचित्र 26 (सोनेरी जॅकेट)',
+      category: 'banner',
+      image_url: '/images/banner-hd/full/banner-hd-26-0Z8A5520.jpg',
+      thumbnail_url: '/images/banner-hd/thumbs/banner-hd-26-0Z8A5520.jpg',
+      width: 4480,
+      height: 6720,
+      created_at: '2026-12-10T12:00:00.000Z',
+    },
+    {
+      id: 'bhd-27',
+      title_en: 'Official Banner Portrait 27 (Beige Waistcoat)',
+      title_mr: 'बॅनर एचडी छायाचित्र 27 (सोनेरी जॅकेट)',
+      category: 'banner',
+      image_url: '/images/banner-hd/full/banner-hd-27-0Z8A5582.jpg',
+      thumbnail_url: '/images/banner-hd/thumbs/banner-hd-27-0Z8A5582.jpg',
+      width: 4480,
+      height: 6720,
+      created_at: '2026-12-10T12:00:00.000Z',
+    },
+    {
+      id: 'bhd-28',
+      title_en: 'Official Banner Portrait 28 (Beige Waistcoat)',
+      title_mr: 'बॅनर एचडी छायाचित्र 28 (सोनेरी जॅकेट)',
+      category: 'banner',
+      image_url: '/images/banner-hd/full/banner-hd-28-0Z8A5590.jpg',
+      thumbnail_url: '/images/banner-hd/thumbs/banner-hd-28-0Z8A5590.jpg',
+      width: 4480,
+      height: 6720,
+      created_at: '2026-12-10T12:00:00.000Z',
+    },
+    {
+      id: 'bhd-29',
+      title_en: 'Official Banner Portrait 29 (Beige Waistcoat)',
+      title_mr: 'बॅनर एचडी छायाचित्र 29 (सोनेरी जॅकेट)',
+      category: 'banner',
+      image_url: '/images/banner-hd/full/banner-hd-29-0Z8A5592.jpg',
+      thumbnail_url: '/images/banner-hd/thumbs/banner-hd-29-0Z8A5592.jpg',
+      width: 4480,
+      height: 6720,
+      created_at: '2026-12-10T12:00:00.000Z',
+    },
+    {
+      id: 'bhd-30',
+      title_en: 'Official Banner Portrait 30 (Beige Waistcoat)',
+      title_mr: 'बॅनर एचडी छायाचित्र 30 (सोनेरी जॅकेट)',
+      category: 'banner',
+      image_url: '/images/banner-hd/full/banner-hd-30-0Z8A5598.jpg',
+      thumbnail_url: '/images/banner-hd/thumbs/banner-hd-30-0Z8A5598.jpg',
+      width: 4480,
+      height: 6720,
+      created_at: '2026-12-10T12:00:00.000Z',
+    },
+    {
+      id: 'bhd-31',
+      title_en: 'With Hon. CM Devendra Fadnavis Ji',
+      title_mr: 'मा. मुख्यमंत्री देवेंद्रजी फडणवीस यांच्यासमवेत',
+      category: 'leadership',
+      image_url: '/images/banner-hd/full/banner-hd-31-WhatsApp-Image-2026-12-10-at-12-37-54.jpg',
+      thumbnail_url: '/images/banner-hd/thumbs/banner-hd-31-WhatsApp-Image-2026-12-10-at-12-37-54.jpg',
+      width: 1440,
+      height: 1080,
+      created_at: '2026-12-10T12:00:00.000Z',
+    },
+    {
+      id: 'bhd-32',
+      title_en: 'Public Outreach & Felicitation Moment 01',
+      title_mr: 'जनसंपर्क व सत्कार सोहळा क्षणचित्र 01',
+      category: 'event',
+      image_url: '/images/banner-hd/full/banner-hd-32-WhatsApp-Image-2026-12-10-at-12-38-00.jpg',
+      thumbnail_url: '/images/banner-hd/thumbs/banner-hd-32-WhatsApp-Image-2026-12-10-at-12-38-00.jpg',
+      width: 1439,
+      height: 960,
+      created_at: '2026-12-10T12:00:00.000Z',
+    },
+    {
+      id: 'bhd-33',
+      title_en: 'Public Outreach & Felicitation Moment 02',
+      title_mr: 'जनसंपर्क व सत्कार सोहळा क्षणचित्र 02',
+      category: 'event',
+      image_url: '/images/banner-hd/full/banner-hd-33-WhatsApp-Image-2026-12-10-at-12-38-001.jpg',
+      thumbnail_url: '/images/banner-hd/thumbs/banner-hd-33-WhatsApp-Image-2026-12-10-at-12-38-001.jpg',
+      width: 1439,
+      height: 960,
+      created_at: '2026-12-10T12:00:00.000Z',
+    },
+    {
+      id: 'bhd-34',
+      title_en: 'Public Outreach & Felicitation Moment 03',
+      title_mr: 'जनसंपर्क व सत्कार सोहळा क्षणचित्र 03',
+      category: 'event',
+      image_url: '/images/banner-hd/full/banner-hd-34-WhatsApp-Image-2026-12-10-at-12-38-002.jpg',
+      thumbnail_url: '/images/banner-hd/thumbs/banner-hd-34-WhatsApp-Image-2026-12-10-at-12-38-002.jpg',
+      width: 1439,
+      height: 960,
+      created_at: '2026-12-10T12:00:00.000Z',
+    },
+    {
+      id: 'bhd-35',
+      title_en: 'Ganeshotsav Festival Greeting & Outreach',
+      title_mr: 'गणेशोत्सव सदिच्छा भेट व जनसंपर्क',
+      category: 'event',
+      image_url: '/images/banner-hd/full/banner-hd-35-WhatsApp-Image-2026-12-10-at-12-39-57.jpg',
+      thumbnail_url: '/images/banner-hd/thumbs/banner-hd-35-WhatsApp-Image-2026-12-10-at-12-39-57.jpg',
+      width: 1200,
+      height: 1600,
+      created_at: '2026-12-10T12:00:00.000Z',
     },
   ],
 };

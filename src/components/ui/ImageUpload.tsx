@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { Cloud, Upload, X, Image as ImageIcon, Loader2 } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
+import { getAdminAuthToken } from '@/lib/auth/AuthContext';
 
 export interface ImageUploadProps {
   value?: string;
@@ -12,6 +13,49 @@ export interface ImageUploadProps {
   disabled?: boolean;
   helperText?: string;
   multiple?: boolean;
+  maxSizeMB?: number;
+}
+
+/**
+ * Converts a local File to a web-friendly DataURL when offline/local fallback is needed,
+ * downscaling huge camera originals cleanly so localStorage stays well within quota.
+ */
+async function fileToFallbackDataUrl(file: File): Promise<string> {
+  const rawDataUrl = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => resolve(reader.result as string);
+    reader.onerror = () => reject(new Error('Failed to read selected image.'));
+    reader.readAsDataURL(file);
+  });
+
+  if (file.size <= 450 * 1024) {
+    return rawDataUrl;
+  }
+
+  return await new Promise<string>((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      const maxDim = 1800;
+      let { width, height } = img;
+      if (width > maxDim || height > maxDim) {
+        const scale = maxDim / Math.max(width, height);
+        width = Math.round(width * scale);
+        height = Math.round(height * scale);
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        resolve(rawDataUrl);
+        return;
+      }
+      ctx.drawImage(img, 0, 0, width, height);
+      resolve(canvas.toDataURL('image/jpeg', 0.88));
+    };
+    img.onerror = () => resolve(rawDataUrl);
+    img.src = rawDataUrl;
+  });
 }
 
 export const ImageUpload: React.FC<ImageUploadProps> = ({
@@ -24,8 +68,9 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
   disabled = false,
   helperText,
   multiple = false,
+  maxSizeMB = 15,
 }) => {
-  const effectiveHelperText = helperText || description || 'PNG, JPG, WEBP or GIF up to 5MB';
+  const effectiveHelperText = helperText || description || `PNG, JPG, WEBP or GIF up to ${maxSizeMB}MB`;
   const [isDragging, setIsDragging] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -80,51 +125,71 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
       return;
     }
 
-    // Validate size (max 5MB)
-    if (file.size > 5 * 1024 * 1024) {
-      setErrorMessage('File size exceeds 5MB limit.');
+    // Validate size
+    if (file.size > maxSizeMB * 1024 * 1024) {
+      setErrorMessage(`File size exceeds ${maxSizeMB}MB limit.`);
       return;
     }
 
     setIsUploading(true);
     setProgress(15);
 
-    // Mock upload if Supabase is not configured
-    if (!isSupabaseConfigured || !supabase) {
+    // Try Cloudflare KV media API first when admin session token is available
+    const adminToken = getAdminAuthToken();
+    if (adminToken && adminToken !== 'local-dev-token') {
       try {
-        // Simulate upload progress
-        await new Promise((res) => setTimeout(res, 250));
-        setProgress(45);
-        await new Promise((res) => setTimeout(res, 250));
-        setProgress(85);
+        setProgress(40);
+        const formData = new FormData();
+        formData.append('file', file);
+        const res = await fetch('/api/banner-media', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${adminToken}` },
+          body: formData,
+        });
 
-        // Convert to data URL so the uploaded preview persists in local test session
-        const reader = new FileReader();
-        reader.onloadend = () => {
-          const resultUrl = reader.result as string;
+        if (res.ok) {
+          const uploaded = (await res.json()) as { url: string };
           setProgress(100);
           setTimeout(() => {
-            onChange(resultUrl);
+            onChange(uploaded.url);
             setIsUploading(false);
             setProgress(0);
-          }, 200);
-        };
-        reader.onerror = () => {
-          setErrorMessage('Failed to read selected image.');
+          }, 150);
+          return;
+        }
+
+        if (res.status === 401) {
+          setErrorMessage('Admin session expired. Please sign out and sign in again.');
           setIsUploading(false);
           setProgress(0);
-        };
-        reader.readAsDataURL(file);
+          return;
+        }
+      } catch {
+        // /api/banner-media unavailable in local vite dev; fall back below
+      }
+    }
+
+    // Local/fallback DataURL upload if Supabase is not configured
+    if (!isSupabaseConfigured || !supabase) {
+      try {
+        setProgress(45);
+        const resultUrl = await fileToFallbackDataUrl(file);
+        setProgress(100);
+        setTimeout(() => {
+          onChange(resultUrl);
+          setIsUploading(false);
+          setProgress(0);
+        }, 150);
       } catch (err) {
-        console.error('Mock upload error:', err);
-        setErrorMessage('Failed to upload image.');
+        console.error('Local upload error:', err);
+        setErrorMessage('Failed to process selected image.');
         setIsUploading(false);
         setProgress(0);
       }
       return;
     }
 
-    // Supabase Upload
+    // Supabase Upload (falls back gracefully to DataURL if Supabase storage is unreachable)
     try {
       setProgress(30);
       const fileExt = file.name.split('.').pop() || 'jpg';
@@ -166,12 +231,23 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
         setProgress(0);
       }, 200);
     } catch (err: unknown) {
-      console.warn('Supabase storage upload error:', err);
-      const errObj = err as { message?: string };
-      const msg = errObj?.message || 'Upload to Supabase Storage failed.';
-      setErrorMessage(`Storage error: ${msg}`);
-      setIsUploading(false);
-      setProgress(0);
+      console.warn('Supabase storage unreachable, using local DataURL fallback:', err);
+      try {
+        setProgress(70);
+        const fallbackUrl = await fileToFallbackDataUrl(file);
+        setProgress(100);
+        setTimeout(() => {
+          onChange(fallbackUrl);
+          setIsUploading(false);
+          setProgress(0);
+        }, 150);
+      } catch {
+        const errObj = err as { message?: string };
+        const msg = errObj?.message || 'Upload failed.';
+        setErrorMessage(`Upload error: ${msg}`);
+        setIsUploading(false);
+        setProgress(0);
+      }
     }
   };
 
@@ -296,7 +372,7 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
                 <p className="text-xs text-charcoal-500">{effectiveHelperText}</p>
               </div>
 
-              {!isSupabaseConfigured && (
+              {!isSupabaseConfigured && !getAdminAuthToken() && (
                 <span className="mt-3 inline-flex items-center gap-1 rounded bg-saffron-50 px-2 py-0.5 text-[10px] font-semibold text-saffron-800 border border-saffron-200">
                   <ImageIcon className="h-3 w-3" />
                   Dev Mode: Simulated upload

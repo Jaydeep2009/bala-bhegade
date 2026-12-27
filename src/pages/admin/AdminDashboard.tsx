@@ -20,7 +20,12 @@ import {
   Briefcase,
 } from 'lucide-react';
 import { useAuth } from '@/lib/auth/AuthContext';
-import { isSupabaseConfigured, supabase } from '@/lib/supabase';
+import {
+  getAllNews,
+  getAllGalleryItems,
+  getEvents,
+  getAllSocialPosts,
+} from '@/lib/api';
 import {
   mockNewsArticles,
   mockGalleryItems,
@@ -52,31 +57,36 @@ export const AdminDashboard: React.FC = () => {
   const [totalSocial, setTotalSocial] = useState(mockSocialPosts.length);
 
   useEffect(() => {
-    if (!isSupabaseConfigured || !supabase) return;
-
+    let active = true;
     Promise.all([
-      supabase.from('news_articles').select('status'),
-      supabase.from('gallery_items').select('is_featured'),
-      supabase.from('events').select('status'),
-      supabase.from('social_posts').select('id'),
-    ]).then(([newsRes, galRes, evRes, socRes]) => {
-      if (newsRes.data && newsRes.data.length > 0) {
-        setTotalNews(newsRes.data.length);
-        setPublishedNewsCount(newsRes.data.filter((n: any) => n.status === 'published').length);
-        setDraftNewsCount(newsRes.data.filter((n: any) => n.status === 'draft').length);
+      getAllNews(),
+      getAllGalleryItems(),
+      getEvents(),
+      getAllSocialPosts(),
+    ]).then(([newsData, galData, evData, socData]) => {
+      if (!active) return;
+      if (newsData && newsData.length > 0) {
+        setTotalNews(newsData.length);
+        setPublishedNewsCount(newsData.filter((n) => n.status === 'published').length);
+        setDraftNewsCount(newsData.filter((n) => n.status === 'draft').length);
       }
-      if (galRes.data && galRes.data.length > 0) {
-        setTotalGallery(galRes.data.length);
-        setFeaturedGallery(galRes.data.filter((g: any) => g.is_featured).length);
+      if (galData && galData.length > 0) {
+        setTotalGallery(galData.length);
+        setFeaturedGallery(galData.filter((g) => g.is_featured).length);
       }
-      if (evRes.data && evRes.data.length > 0) {
-        setTotalEvents(evRes.data.length);
-        setUpcomingEvents(evRes.data.filter((e: any) => e.status === 'upcoming').length);
+      if (evData && evData.length > 0) {
+        setTotalEvents(evData.length);
+        setUpcomingEvents(evData.filter((e) => e.status === 'upcoming').length);
       }
-      if (socRes.data && socRes.data.length > 0) {
-        setTotalSocial(socRes.data.length);
+      if (socData && socData.length > 0) {
+        setTotalSocial(socData.length);
       }
+    }).catch((err) => {
+      console.error('Failed to load dashboard counts:', err);
     });
+    return () => {
+      active = false;
+    };
   }, []);
 
   // Stat cards configuration
@@ -220,26 +230,9 @@ export const AdminDashboard: React.FC = () => {
         <title>Dashboard Overview | Admin Bala Bhegade</title>
       </Helmet>
 
-      {/* Dev Mode Notice */}
-      {!isSupabaseConfigured && (
-        <div className="rounded-xl bg-saffron-50 border border-saffron-200 p-4 flex items-center justify-between text-saffron-900">
-          <div className="flex items-center gap-3">
-            <AlertCircle className="w-5 h-5 text-saffron-600 flex-shrink-0" />
-            <div className="text-sm">
-              <span className="font-semibold">Development Preview Mode:</span> Changes made in
-              the dashboard are stored in local state and will not be permanently saved until
-              Supabase database credentials are configured in your environment.
-            </div>
-          </div>
-          <span className="hidden sm:inline-flex text-xs px-2.5 py-1 rounded bg-saffron-200/80 font-semibold text-saffron-900 uppercase tracking-wide">
-            Preview Active
-          </span>
-        </div>
-      )}
-
       {/* Welcome Banner */}
       <div className="admin-card p-6 sm:p-8 bg-white border border-charcoal-200 shadow-sm relative overflow-hidden">
-        <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-saffron-500 via-white to-green-600" />
+        <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-saffron-500 to-green-500" />
         <div className="relative z-10 max-w-2xl">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-saffron-50 border border-saffron-200 text-saffron-800 text-xs font-semibold uppercase tracking-wider mb-3">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
@@ -411,6 +404,7 @@ export const AdminDashboard: React.FC = () => {
                 { name: 'Contact & Grievances', desc: 'Offices, visiting hours, helplines', to: '/admin/contact' },
                 { name: 'News & Press Releases', desc: 'Manage official statements', to: '/admin/news' },
                 { name: 'Photo Gallery', desc: 'Upload community photos', to: '/admin/gallery' },
+                { name: 'Banner HD Photos', desc: 'Add or delete high-res downloadable banner photos', to: '/admin/banner-hd-photos' },
                 { name: 'Events & Engagements', desc: 'Schedule public rallies & meetings', to: '/admin/events' },
                 { name: 'Instagram Feed', desc: 'Curate social highlights', to: '/admin/instagram' },
                 { name: 'System Settings', desc: 'Contact info, bio, footer, privacy', to: '/admin/settings' },

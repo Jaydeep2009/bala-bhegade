@@ -21,8 +21,7 @@ import {
   ChevronLeft,
   ChevronRight,
 } from 'lucide-react';
-import { isSupabaseConfigured, supabase } from '@/lib/supabase';
-import { getAllHomepageSections } from '@/lib/api';
+import { getAllHomepageSections, saveAllHomepageSections, getSiteSettings } from '@/lib/api';
 import { mockHomepageSections, DEFAULT_HERO_SLIDES } from '@/lib/mock-data';
 import type { HomepageSection, CTALink, HeroSlide } from '@/types/database';
 import ImageUpload from '@/components/ui/ImageUpload';
@@ -37,17 +36,11 @@ export const AdminHomepage: React.FC = () => {
   useEffect(() => {
     getAllHomepageSections().then(async (data) => {
       if (data && data.length > 0) {
-        // If about_intro image_url is empty, check site_settings profile for fallback
         const aboutSec = data.find((s) => s.section_key === 'about_intro');
-        if (aboutSec && !aboutSec.image_url && isSupabaseConfigured && supabase) {
+        if (aboutSec && !aboutSec.image_url) {
           try {
-            const { data: prof } = await supabase
-              .from('site_settings')
-              .select('value')
-              .eq('key', 'profile')
-              .eq('language', 'en')
-              .maybeSingle();
-            const pVal = prof?.value as { profile_image?: string } | undefined;
+            const prof = await getSiteSettings('profile');
+            const pVal = prof as { profile_image?: string } | null;
             if (pVal?.profile_image) {
               aboutSec.image_url = pVal.profile_image;
             }
@@ -294,64 +287,11 @@ export const AdminHomepage: React.FC = () => {
         }
       }
 
-      if (isSupabaseConfigured && supabase) {
-        // Upsert all sections
-        for (const sec of sections) {
-          const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(sec.id);
-          const payload: Record<string, unknown> = {
-            section_key: sec.section_key,
-            title_en: sec.title_en,
-            title_mr: sec.title_mr,
-            subtitle_en: sec.subtitle_en,
-            subtitle_mr: sec.subtitle_mr,
-            content_en: sec.content_en,
-            content_mr: sec.content_mr,
-            image_url: sec.image_url,
-            image_focal_point: sec.image_focal_point,
-            cta_links: sec.cta_links,
-            display_order: sec.display_order,
-            is_visible: sec.is_visible,
-            config: sec.config,
-            updated_at: new Date().toISOString(),
-          };
-          if (isUuid) {
-            payload.id = sec.id;
-          }
-
-          const { error } = await supabase
-            .from('homepage_sections')
-            .upsert(payload, { onConflict: 'section_key' });
-          if (error) throw error;
-
-          // If updating about_intro with image_url, also sync with site_settings profile
-          if (sec.section_key === 'about_intro' && sec.image_url) {
-            const { data: existingProfile } = await supabase
-              .from('site_settings')
-              .select('value')
-              .eq('key', 'profile')
-              .eq('language', 'en')
-              .maybeSingle();
-
-            const prevVal = (existingProfile?.value as Record<string, unknown>) || {};
-            await supabase
-              .from('site_settings')
-              .upsert(
-                {
-                  key: 'profile',
-                  value: { ...prevVal, profile_image: sec.image_url },
-                  language: 'en',
-                  updated_at: new Date().toISOString(),
-                },
-                { onConflict: 'key,language' }
-              );
-          }
-        }
-        setSaveMessage('All homepage sections updated successfully!');
-      } else {
-        // Dev mode simulation
-        await new Promise((res) => setTimeout(res, 600));
-        setSaveMessage('Dev Mode: Section layout and content saved in local state.');
+      const { error } = await saveAllHomepageSections(sections);
+      if (error) {
+        throw new Error(error);
       }
+      setSaveMessage('All homepage sections saved to database!');
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 4000);
     } catch (err: unknown) {
@@ -370,16 +310,6 @@ export const AdminHomepage: React.FC = () => {
       <Helmet>
         <title>Homepage Content Editor | Admin Bala Bhegade</title>
       </Helmet>
-
-      {/* Dev Mode Banner */}
-      {!isSupabaseConfigured && (
-        <div className="rounded-lg bg-saffron-50 border border-saffron-200 p-4 flex items-center gap-3 text-saffron-900">
-          <AlertCircle className="w-5 h-5 text-saffron-600 flex-shrink-0" />
-          <div className="text-sm font-medium">
-            Dev Mode — changes are not persisted to database.
-          </div>
-        </div>
-      )}
 
       {/* Header bar */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-charcoal-200 pb-5">

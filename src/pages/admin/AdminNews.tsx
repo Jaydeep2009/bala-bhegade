@@ -16,8 +16,7 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { mockNewsArticles } from '@/lib/mock-data';
-import { isSupabaseConfigured, supabase } from '@/lib/supabase';
-import { isValidUuid, getAllNews } from '@/lib/api';
+import { getAllNews, deleteNewsArticle } from '@/lib/api';
 import type { NewsArticle } from '@/types/database';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 
@@ -69,13 +68,8 @@ export const AdminNews: React.FC = () => {
     setIsDeleting(true);
 
     try {
-      if (isSupabaseConfigured && supabase && isValidUuid(articleToDelete.id)) {
-        const { error } = await supabase
-          .from('news_articles')
-          .delete()
-          .eq('id', articleToDelete.id);
-        if (error) throw error;
-      }
+      const { error } = await deleteNewsArticle(articleToDelete.id);
+      if (error) throw new Error(error);
       setArticles((prev) => prev.filter((a) => a.id !== articleToDelete.id));
       setArticleToDelete(null);
     } catch (err) {

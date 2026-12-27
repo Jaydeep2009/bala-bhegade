@@ -4,7 +4,6 @@ import { Helmet } from 'react-helmet-async';
 import { z } from 'zod';
 import { Lock, Mail, Eye, EyeOff, AlertCircle, ShieldCheck } from 'lucide-react';
 import { useAuth } from '@/lib/auth/AuthContext';
-import { isSupabaseConfigured } from '@/lib/supabase';
 
 const loginSchema = z.object({
   email: z.string().min(1, 'Email is required').email('Please enter a valid email address'),
@@ -79,7 +78,7 @@ export const AdminLogin: React.FC = () => {
         <div className="bg-white rounded-2xl shadow-xl border border-charcoal-200 overflow-hidden">
           {/* Header area */}
           <div className="bg-white px-8 pt-8 pb-6 text-center border-b border-charcoal-200 relative">
-            <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-saffron-500 via-warm-100 to-green-600" />
+            <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-saffron-500 to-green-500" />
             <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-saffron-50 text-saffron-600 mb-3 border border-saffron-200 shadow-sm">
               <ShieldCheck className="w-6 h-6" />
             </div>
@@ -121,7 +120,7 @@ export const AdminLogin: React.FC = () => {
                     autoComplete="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="admin@example.com"
+                    placeholder="admin@balabhegade.com"
                     disabled={isSubmitting}
                     className={`admin-input pl-10 pr-3 py-2.5 text-sm ${
                       formErrors.email ? 'border-red-400 focus:border-red-500 focus:ring-red-400' : ''
@@ -192,15 +191,6 @@ export const AdminLogin: React.FC = () => {
               </button>
             </form>
 
-            {/* Dev Mode Banner */}
-            {!isSupabaseConfigured && (
-              <div className="mt-6 pt-4 border-t border-charcoal-100 text-center">
-                <div className="inline-block px-3 py-1.5 rounded-full bg-saffron-50 border border-saffron-200 text-xs text-saffron-900 font-medium">
-                  Dev Mode: Use <code className="font-mono font-semibold">admin@example.com</code> /{' '}
-                  <code className="font-mono font-semibold">admin123</code>
-                </div>
-              </div>
-            )}
           </div>
         </div>
 

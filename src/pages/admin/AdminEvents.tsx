@@ -17,8 +17,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { mockEvents } from '@/lib/mock-data';
-import { isSupabaseConfigured, supabase } from '@/lib/supabase';
-import { isValidUuid, getEvents } from '@/lib/api';
+import { getEvents, saveAllEvents } from '@/lib/api';
 import type { EventItem } from '@/types/database';
 import ImageUpload from '@/components/ui/ImageUpload';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
@@ -176,15 +175,14 @@ export const AdminEvents: React.FC = () => {
         updated_at: new Date().toISOString(),
       };
 
-      if (isSupabaseConfigured && supabase && isValidUuid(editingEvent.id)) {
-        const { error } = await supabase.from('events').update(updated).eq('id', editingEvent.id);
-        if (error) {
-          showNotification(`Database update error: ${error.message}`);
-          return;
-        }
+      const next = events.map((ev) => (ev.id === editingEvent.id ? updated : ev));
+      const { error } = await saveAllEvents(next);
+      if (error) {
+        showNotification(`Database update error: ${error}`);
+        return;
       }
 
-      setEvents((prev) => prev.map((ev) => (ev.id === editingEvent.id ? updated : ev)));
+      setEvents(next);
       showNotification('Event schedule updated');
     } else {
       // Create new
@@ -206,32 +204,15 @@ export const AdminEvents: React.FC = () => {
         updated_at: new Date().toISOString(),
       };
 
-      if (isSupabaseConfigured && supabase) {
-        const { data, error } = await supabase.from('events').insert({
-          id: newId,
-          title_en: newEvent.title_en,
-          title_mr: newEvent.title_mr,
-          description_en: newEvent.description_en,
-          description_mr: newEvent.description_mr,
-          event_date: newEvent.event_date,
-          event_time: newEvent.event_time,
-          location_en: newEvent.location_en,
-          location_mr: newEvent.location_mr,
-          image_url: newEvent.image_url,
-          is_featured: newEvent.is_featured,
-          status: newEvent.status,
-        }).select().single();
-
-        if (error) {
-          console.error('Error saving event to Supabase:', error);
-          showNotification(`Database save error: ${error.message}`);
-          return;
-        } else if (data) {
-          newEvent.id = data.id;
-        }
+      const next = [newEvent, ...events];
+      const { error } = await saveAllEvents(next);
+      if (error) {
+        console.error('Error saving event:', error);
+        showNotification(`Database save error: ${error}`);
+        return;
       }
 
-      setEvents((prev) => [newEvent, ...prev]);
+      setEvents(next);
       showNotification('New public event added');
     }
 
@@ -241,14 +222,13 @@ export const AdminEvents: React.FC = () => {
   const handleDeleteConfirm = async () => {
     if (!eventToDelete) return;
     try {
-      if (isSupabaseConfigured && supabase && isValidUuid(eventToDelete.id)) {
-        const { error } = await supabase.from('events').delete().eq('id', eventToDelete.id);
-        if (error) {
-          showNotification(`Database delete error: ${error.message}`);
-          return;
-        }
+      const next = events.filter((ev) => ev.id !== eventToDelete.id);
+      const { error } = await saveAllEvents(next);
+      if (error) {
+        showNotification(`Database delete error: ${error}`);
+        return;
       }
-      setEvents((prev) => prev.filter((ev) => ev.id !== eventToDelete.id));
+      setEvents(next);
       setEventToDelete(null);
       showNotification('Event removed');
     } catch (err: unknown) {

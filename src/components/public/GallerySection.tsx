@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Camera, ArrowRight, Expand } from 'lucide-react';
+import { Camera, ArrowRight, Expand, Download } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { mockGalleryItems } from '@/lib/mock-data';
 import { getVisibleGalleryItems } from '@/lib/api';
+import { downloadGalleryImage } from '@/lib/downloadImage';
 import type { GalleryItem } from '@/types/database';
 import SectionHeading from '@/components/ui/SectionHeading';
 import OptimizedImage from '@/components/ui/OptimizedImage';
@@ -21,18 +22,8 @@ export function GallerySection() {
     });
   }, []);
 
-  // First 6 images for asymmetric preview
+  // First 6 images for balanced responsive 3-column preview
   const displayItems = items.slice(0, 6);
-
-  // Asymmetric grid spans for 6 items
-  const layoutClasses = [
-    'md:col-span-2 md:row-span-2 h-72 sm:h-96 md:h-full', // Item 0: Large feature
-    'md:col-span-1 md:row-span-1 h-64 md:h-56',           // Item 1
-    'md:col-span-1 md:row-span-1 h-64 md:h-56',           // Item 2
-    'md:col-span-1 md:row-span-2 h-64 md:h-full',         // Item 3: Tall
-    'md:col-span-1 md:row-span-1 h-64 md:h-56',           // Item 4
-    'md:col-span-1 md:row-span-1 h-64 md:h-56',           // Item 5
-  ];
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -76,47 +67,82 @@ export function GallerySection() {
           align="center"
         />
 
-        {/* Asymmetric Grid */}
+        {/* Responsive Grid (4:3 natural aspect prevents head/subject cropping on any device) */}
         <motion.div
           variants={containerVariants}
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: '-50px' }}
-          className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 md:gap-5 mb-14 auto-rows-[200px] md:auto-rows-[160px]"
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6 mb-14"
         >
           {displayItems.map((item, index) => {
             const caption = isMarathi ? item.caption_mr : item.caption_en;
             const altText = isMarathi ? item.alt_text_mr : item.alt_text_en;
-            const spanClass = layoutClasses[index] || 'h-64';
 
             return (
               <motion.div
                 key={item.id}
                 variants={itemVariants}
-                className={`group relative overflow-hidden rounded-2xl bg-white border border-charcoal-200/90 shadow-xs hover:shadow-2xl hover:border-saffron-300 hover:-translate-y-1 transition-all duration-500 ease-out ${spanClass}`}
+                className="group relative overflow-hidden rounded-2xl bg-white border border-charcoal-200/90 shadow-xs hover:shadow-2xl hover:border-saffron-300 hover:-translate-y-1 transition-all duration-500 ease-out aspect-[4/3]"
               >
-                {/* Optimized Image with Micro-Zoom & Subtle Scale settling */}
+                {/* Optimized Image with Micro-Zoom & face-safe framing */}
                 <div className="w-full h-full overflow-hidden">
                   <OptimizedImage
                     src={item.image_url}
                     alt={altText || caption || 'Gallery image'}
+                    objectPosition="center 20%"
                     className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700 ease-out"
                   />
                 </div>
 
-                {/* Saffron accent top line on hover */}
-                <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-saffron-500 via-white to-green-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10" />
+                {/* Orange & Green top bar on hover */}
+                <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-saffron-500 to-green-500 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10" />
+
+                {/* Mobile quick-download pill (always visible on small screens) */}
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    e.preventDefault();
+                    downloadGalleryImage(item.image_url, item.caption_en || `gallery-${index + 1}`);
+                  }}
+                  className="sm:hidden absolute top-3 right-3 z-20 w-9 h-9 rounded-full bg-charcoal-950/75 backdrop-blur-sm text-white flex items-center justify-center shadow-md hover:bg-saffron-500 transition-colors cursor-pointer"
+                  aria-label={isMarathi ? 'फोटो डाउनलोड करा' : 'Download photo'}
+                  title={isMarathi ? 'फोटो डाउनलोड करा' : 'Download photo'}
+                >
+                  <Download className="w-4 h-4" />
+                </button>
 
                 {/* Hover Overlay with Caption & Glide-Up effect */}
-                <div className="absolute inset-0 bg-gradient-to-t from-charcoal-950 via-charcoal-950/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-5 z-10">
+                <div className="absolute inset-0 bg-gradient-to-t from-charcoal-950 via-charcoal-950/60 to-transparent opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-5 z-10">
                   <div className="transform translate-y-3 group-hover:translate-y-0 transition-transform duration-300 ease-out">
                     <div className="flex items-center justify-between gap-2 mb-2">
                       <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-saffron-500 text-white shadow-xs">
                         {item.category}
                       </span>
-                      <span className="w-8 h-8 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center text-white hover:bg-saffron-500 transition-colors">
-                        <Expand className="w-4 h-4" />
-                      </span>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            e.preventDefault();
+                            downloadGalleryImage(item.image_url, item.caption_en || `gallery-${index + 1}`);
+                          }}
+                          className="w-8 h-8 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center text-white hover:bg-saffron-500 transition-colors cursor-pointer"
+                          aria-label={isMarathi ? 'फोटो डाउनलोड करा' : 'Download photo'}
+                          title={isMarathi ? 'फोटो डाउनलोड करा' : 'Download photo'}
+                        >
+                          <Download className="w-4 h-4" />
+                        </button>
+                        <Link
+                          to="/gallery"
+                          className="w-8 h-8 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center text-white hover:bg-saffron-500 transition-colors"
+                          aria-label={isMarathi ? 'गॅलरीत पहा' : 'View in gallery'}
+                          title={isMarathi ? 'गॅलरीत पहा' : 'View in gallery'}
+                        >
+                          <Expand className="w-4 h-4" />
+                        </Link>
+                      </div>
                     </div>
                     {caption && (
                       <p className="text-sm font-medium text-white line-clamp-2 leading-snug">

@@ -145,7 +145,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
                 disabled={effectiveLoading}
                 className="btn-secondary w-full sm:w-auto"
               >
-                {cancelLabel}
+                {effectiveCancelLabel}
               </button>
               <button
                 type="button"

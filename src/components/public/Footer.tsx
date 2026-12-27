@@ -4,6 +4,7 @@ import { Instagram, Twitter, Facebook, Youtube, MapPin, Phone, Mail, ArrowUpRigh
 import { useLanguage, useTranslation } from '@/lib/i18n/LanguageContext';
 import { mockSiteSettings } from '@/lib/mock-data';
 import { getLeaderProfile, getContactPageData, type LeaderProfile, type ContactPageData } from '@/lib/api';
+import LotusIcon from '@/components/ui/LotusIcon';
 
 export function Footer() {
   const { isMarathi } = useLanguage();
@@ -38,6 +39,7 @@ export function Footer() {
     { label: tr('nav.publicWork'), to: '/public-work' },
     { label: tr('nav.news'), to: '/news' },
     { label: tr('nav.gallery'), to: '/gallery' },
+    { label: tr('nav.bannerHd'), to: '/banner-hd-photos' },
     { label: tr('nav.events'), to: '/events' },
     { label: tr('nav.contact'), to: '/contact' },
   ];
@@ -50,12 +52,11 @@ export function Footer() {
   ];
 
   return (
-    <footer className="bg-charcoal-950 text-charcoal-300 pt-16 pb-12 border-t-2 border-t-saffron-500 relative">
-      {/* Subtle Tri-Color Accent Line at Top of Footer */}
-      <div className="absolute top-0 left-0 right-0 h-1 flex">
-        <div className="w-1/3 bg-saffron-500" />
-        <div className="w-1/3 bg-white" />
-        <div className="w-1/3 bg-green-600" />
+    <footer className="bg-charcoal-950 text-charcoal-300 pt-16 pb-12 relative">
+      {/* BJP Orange & Green Accent Line at Top of Footer */}
+      <div className="absolute top-0 left-0 right-0 h-1.5 flex">
+        <div className="w-1/2 bg-saffron-500" />
+        <div className="w-1/2 bg-green-500" />
       </div>
 
       <div className="container-xl">
@@ -68,7 +69,7 @@ export function Footer() {
                 <img
                   src={leader.profile_image || mockSiteSettings.profile.profile_image}
                   alt="Bala Bhegade"
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover object-top"
                   onError={(e) => {
                     const target = e.currentTarget;
                     target.style.display = 'none';
@@ -93,13 +94,19 @@ export function Footer() {
                 ? 'जनसेवेसाठी समर्पित नेतृत्व. विकास, पारदर्शकता आणि जनकल्याणासाठी अविरत प्रयत्नशील.'
                 : 'Dedicated to public service, community empowerment, sustainable development, and transparent leadership.'}
             </p>
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-charcoal-900 border border-green-500/40 text-xs font-semibold text-green-300">
+              <span className="w-5 h-5 rounded-full bg-white p-0.5 flex items-center justify-center flex-shrink-0">
+                <LotusIcon variant="bjp" className="w-full h-full" />
+              </span>
+              <span>{isMarathi ? 'भारतीय जनता पक्ष' : 'Bharatiya Janata Party'}</span>
+            </div>
           </div>
 
           {/* Column 2: Quick Links */}
           <div>
             <h4 className="font-heading text-lg font-semibold text-white mb-4 flex items-center gap-2">
               <span>{tr('footer.quickLinks')}</span>
-              <span className="w-8 h-0.5 bg-saffron-500 rounded-full inline-block" />
+              <span className="w-8 h-0.5 bg-gradient-to-r from-saffron-500 to-green-500 rounded-full inline-block" />
             </h4>
             <ul className="space-y-2.5">
               {quickLinks.map((item) => (
@@ -120,7 +127,7 @@ export function Footer() {
           <div>
             <h4 className="font-heading text-lg font-semibold text-white mb-4 flex items-center gap-2">
               <span>{tr('footer.connect')}</span>
-              <span className="w-8 h-0.5 bg-saffron-500 rounded-full inline-block" />
+              <span className="w-8 h-0.5 bg-gradient-to-r from-saffron-500 to-green-500 rounded-full inline-block" />
             </h4>
             <p className="text-xs text-charcoal-400 mb-4">
               {isMarathi ? 'सोशल मीडियावर जोडले जा आणि ताज्या घडामोडी जाणून घ्या.' : 'Connect on social media and stay updated with the latest community initiatives.'}
@@ -151,7 +158,7 @@ export function Footer() {
           <div>
             <h4 className="font-heading text-lg font-semibold text-white mb-4 flex items-center gap-2">
               <span>{tr('footer.office')}</span>
-              <span className="w-8 h-0.5 bg-saffron-500 rounded-full inline-block" />
+              <span className="w-8 h-0.5 bg-gradient-to-r from-green-500 to-saffron-500 rounded-full inline-block" />
             </h4>
             <ul className="space-y-3.5 text-sm">
               <li className="flex items-start gap-3">

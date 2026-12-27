@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import { motion } from 'framer-motion';
 import { useLanguage, type Language } from '@/lib/i18n/LanguageContext';
 
@@ -13,6 +13,8 @@ export const LanguageSwitch: React.FC<LanguageSwitchProps> = ({
   theme = 'light',
 }) => {
   const { language, setLanguage } = useLanguage();
+  const switchId = useId();
+  const isMarathi = language === 'mr';
 
   const handleToggle = (lang: Language) => {
     if (language !== lang) {
@@ -23,12 +25,18 @@ export const LanguageSwitch: React.FC<LanguageSwitchProps> = ({
   const getContainerBg = () => {
     switch (theme) {
       case 'dark':
-        return 'bg-charcoal-900/80 backdrop-blur-md border-charcoal-700 text-white';
+        return isMarathi
+          ? 'bg-charcoal-900/85 backdrop-blur-md border-green-500/60 text-white shadow-sm'
+          : 'bg-charcoal-900/85 backdrop-blur-md border-saffron-500/60 text-white shadow-sm';
       case 'glass':
-        return 'bg-black/30 backdrop-blur-md border-white/25 text-white shadow-sm';
+        return isMarathi
+          ? 'bg-black/35 backdrop-blur-md border-green-400/70 text-white shadow-sm'
+          : 'bg-black/35 backdrop-blur-md border-saffron-400/70 text-white shadow-sm';
       case 'light':
       default:
-        return 'bg-warm-100 border-charcoal-200 text-charcoal-800 shadow-inner';
+        return isMarathi
+          ? 'bg-green-50/70 border-green-300 text-charcoal-800 shadow-inner'
+          : 'bg-saffron-50/70 border-saffron-300 text-charcoal-800 shadow-inner';
     }
   };
 
@@ -38,25 +46,25 @@ export const LanguageSwitch: React.FC<LanguageSwitchProps> = ({
     <div
       role="radiogroup"
       aria-label="Language selection"
-      className={`relative inline-flex items-center rounded-full p-1 border text-xs font-medium select-none ${getContainerBg()} ${className}`}
+      className={`relative inline-flex items-center rounded-full p-1 border text-xs font-medium select-none transition-colors duration-300 ${getContainerBg()} ${className}`}
     >
-      {/* English Option */}
+      {/* English Option — Active BJP Saffron Orange */}
       <button
         type="button"
         role="radio"
         aria-checked={language === 'en'}
         onClick={() => handleToggle('en')}
-        className={`relative z-10 px-2.5 py-1 rounded-full transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron-500 ${
+        className={`relative z-10 px-2.5 py-1 rounded-full transition-colors duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron-500 ${
           language === 'en'
             ? 'text-white font-semibold'
             : isLight
-              ? 'text-charcoal-600 hover:text-charcoal-900'
-              : 'text-white/80 hover:text-white'
+              ? 'text-charcoal-700 hover:text-saffron-600'
+              : 'text-white/85 hover:text-saffron-300'
         }`}
       >
         {language === 'en' && (
           <motion.div
-            layoutId="langPillHighlight"
+            layoutId={`langPill-${switchId}`}
             className="absolute inset-0 rounded-full bg-saffron-500 shadow-sm"
             transition={{ type: 'spring', stiffness: 500, damping: 35 }}
           />
@@ -64,24 +72,24 @@ export const LanguageSwitch: React.FC<LanguageSwitchProps> = ({
         <span className="relative z-10">EN</span>
       </button>
 
-      {/* Marathi Option */}
+      {/* Marathi Option — Active BJP Green */}
       <button
         type="button"
         role="radio"
         aria-checked={language === 'mr'}
         onClick={() => handleToggle('mr')}
-        className={`relative z-10 px-2.5 py-1 rounded-full transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron-500 ${
+        className={`relative z-10 px-2.5 py-1 rounded-full transition-colors duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 ${
           language === 'mr'
             ? 'text-white font-semibold'
             : isLight
-              ? 'text-charcoal-600 hover:text-charcoal-900'
-              : 'text-white/80 hover:text-white'
+              ? 'text-charcoal-700 hover:text-green-600'
+              : 'text-white/85 hover:text-green-300'
         }`}
       >
         {language === 'mr' && (
           <motion.div
-            layoutId="langPillHighlight"
-            className="absolute inset-0 rounded-full bg-saffron-500 shadow-sm"
+            layoutId={`langPill-${switchId}`}
+            className="absolute inset-0 rounded-full bg-green-500 shadow-sm"
             transition={{ type: 'spring', stiffness: 500, damping: 35 }}
           />
         )}

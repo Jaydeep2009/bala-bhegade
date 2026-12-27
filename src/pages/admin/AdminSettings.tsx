@@ -21,19 +21,22 @@ import {
   Shield,
 } from 'lucide-react';
 import { mockSiteSettings } from '@/lib/mock-data';
-import { isSupabaseConfigured, supabase } from '@/lib/supabase';
+import {
+  getSiteSettings,
+  updateSiteSettings,
+  getAllHomepageSections,
+  updateHomepageSection,
+  getPrivacyPageData,
+  updatePrivacyPageData,
+  type PrivacyPageData,
+  type PrivacySectionItem,
+} from '@/lib/api';
 import ImageUpload from '@/components/ui/ImageUpload';
 import {
   getGoogleTranslateApiKey,
   setGoogleTranslateApiKey,
   translateText,
 } from '@/lib/translation';
-import {
-  getPrivacyPageData,
-  updatePrivacyPageData,
-  type PrivacyPageData,
-  type PrivacySectionItem,
-} from '@/lib/api';
 import { DEFAULT_PRIVACY_PAGE_DATA } from '@/lib/pageDataDefaults';
 
 export const AdminSettings: React.FC = () => {
@@ -98,39 +101,27 @@ export const AdminSettings: React.FC = () => {
     });
 
     async function loadSettings() {
-      if (!isSupabaseConfigured || !supabase) return;
       try {
-        const { data, error } = await supabase
-          .from('site_settings')
-          .select('key, value');
+        const [prof, cont, soc, foot, sections] = await Promise.all([
+          getSiteSettings('profile'),
+          getSiteSettings('contact'),
+          getSiteSettings('social'),
+          getSiteSettings('footer'),
+          getAllHomepageSections(),
+        ]);
 
-        if (data && !error) {
-          data.forEach((row) => {
-            if (row.key === 'profile' && row.value) {
-              setProfile((prev) => ({ ...prev, ...(row.value as Record<string, any>) }));
-            } else if (row.key === 'contact' && row.value) {
-              setContact((prev) => ({ ...prev, ...(row.value as Record<string, any>) }));
-            } else if (row.key === 'social' && row.value) {
-              setSocial((prev) => ({ ...prev, ...(row.value as Record<string, any>) }));
-            } else if (row.key === 'footer' && row.value) {
-              setFooter((prev) => ({ ...prev, ...(row.value as Record<string, any>) }));
-            }
-          });
-        }
+        if (prof) setProfile((prev) => ({ ...prev, ...(prof as Record<string, any>) }));
+        if (cont) setContact((prev) => ({ ...prev, ...(cont as Record<string, any>) }));
+        if (soc) setSocial((prev) => ({ ...prev, ...(soc as Record<string, any>) }));
+        if (foot) setFooter((prev) => ({ ...prev, ...(foot as Record<string, any>) }));
 
-        // Also check if homepage_sections about_intro has an uploaded photo
-        const { data: aboutIntro } = await supabase
-          .from('homepage_sections')
-          .select('image_url')
-          .eq('section_key', 'about_intro')
-          .maybeSingle();
-
+        const aboutIntro = sections.find((s) => s.section_key === 'about_intro');
         if (aboutIntro?.image_url && !aboutIntro.image_url.includes('placeholder-profile')) {
           setProfile((prev) => ({
             ...prev,
             profile_image: prev.profile_image && !prev.profile_image.includes('placeholder-profile')
               ? prev.profile_image
-              : aboutIntro.image_url,
+              : (aboutIntro.image_url || prev.profile_image),
           }));
         }
       } catch (err) {
@@ -146,30 +137,19 @@ export const AdminSettings: React.FC = () => {
     setSuccessSection(null);
 
     try {
-      if (isSupabaseConfigured && supabase) {
-        await supabase
-          .from('site_settings')
-          .upsert({
-            key: sectionName,
-            value: data,
-            language: 'en',
-            updated_at: new Date().toISOString(),
-          }, { onConflict: 'key,language' });
-
-        // If saving profile, also sync profile_image to homepage_sections (about_intro)
-        if (sectionName === 'profile' && typeof data.profile_image === 'string' && data.profile_image) {
-          await supabase
-            .from('homepage_sections')
-            .update({
-              image_url: data.profile_image,
-              updated_at: new Date().toISOString(),
-            })
-            .eq('section_key', 'about_intro');
-        }
-      } else {
-        // Dev mode simulation
-        await new Promise((res) => setTimeout(res, 500));
+      const { error } = await updateSiteSettings(sectionName, data);
+      if (error) {
+        throw new Error(error);
       }
+
+      if (sectionName === 'profile' && typeof data.profile_image === 'string' && data.profile_image) {
+        const sections = await getAllHomepageSections();
+        const aboutSec = sections.find((s) => s.section_key === 'about_intro');
+        if (aboutSec) {
+          await updateHomepageSection(aboutSec.id, { image_url: data.profile_image });
+        }
+      }
+
       setSuccessSection(sectionName);
       setTimeout(() => setSuccessSection(null), 3000);
     } catch (err) {
@@ -276,16 +256,6 @@ export const AdminSettings: React.FC = () => {
           Update official leader profile details, contact office addresses, social channels, and portal metadata.
         </p>
       </div>
-
-      {/* Dev Mode Banner */}
-      {!isSupabaseConfigured && (
-        <div className="rounded-lg bg-saffron-50 border border-saffron-200 p-4 flex items-center gap-3 text-saffron-900">
-          <AlertCircle className="w-5 h-5 text-saffron-600 flex-shrink-0" />
-          <div className="text-sm font-medium">
-            Dev Mode — configuration changes are held in active memory during preview.
-          </div>
-        </div>
-      )}
 
       {/* 1. Profile Section */}
       <div className="admin-card p-6 sm:p-8 space-y-6">
