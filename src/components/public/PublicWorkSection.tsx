@@ -89,6 +89,7 @@ export function PublicWorkSection({ section }: PublicWorkSectionProps) {
     desc_en: string;
     desc_mr: string;
     stats_en: string;
+    image?: string | null;
     stats_mr: string;
   }>>(INITIATIVES);
 
@@ -97,6 +98,7 @@ export function PublicWorkSection({ section }: PublicWorkSectionProps) {
       if (res && res.initiatives && res.initiatives.length > 0) {
         const top3 = res.initiatives.slice(0, 3).map((init) => ({
           id: init.id,
+          image: init.image_url,
           icon: CATEGORY_ICONS[init.category] || Building2,
           title_en: init.title_en,
           title_mr: init.title_mr,
@@ -179,9 +181,14 @@ export function PublicWorkSection({ section }: PublicWorkSectionProps) {
                   } p-8 shadow-sm hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 flex flex-col justify-between h-full block`}
                 >
                   <div>
+                    {item.image && (
+                      <div className="work-photo">
+                        <img src={item.image} alt="" loading="lazy" onError={e => { e.currentTarget.hidden = true; }} />
+                      </div>
+                    )}
                     {/* Icon Area */}
                     <div
-                      className={`w-14 h-14 rounded-xl flex items-center justify-center mb-6 transition-all duration-300 shadow-xs group-hover:scale-110 group-hover:shadow-md ${
+                      className={`work-icon w-14 h-14 rounded-xl flex items-center justify-center mb-6 transition-all duration-300 shadow-xs group-hover:scale-110 group-hover:shadow-md ${
                         isGreen
                           ? 'bg-green-50 text-green-700 group-hover:bg-green-500 group-hover:text-white group-hover:shadow-green-500/25'
                           : 'bg-saffron-50 text-saffron-600 group-hover:bg-saffron-500 group-hover:text-white group-hover:shadow-saffron-500/25'

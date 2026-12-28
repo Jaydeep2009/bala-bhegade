@@ -111,6 +111,7 @@ export function SectionHeading({
 
       {/* BJP Orange & Green Lotus Accent Divider */}
       <motion.div
+        data-bloom=""
         variants={lineVariants}
         style={{ transformOrigin: align === 'center' ? 'center' : align === 'right' ? 'right' : 'left' }}
         className={`flex items-center gap-2 mt-4 ${

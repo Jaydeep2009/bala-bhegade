@@ -154,18 +154,9 @@ export function InstagramSection() {
             <span>{isMarathi ? 'सोशल मीडिया' : 'Social Feed'}</span>
           </motion.div>
 
-          {/* Masked reveal container */}
-          <div className="overflow-hidden py-1">
-            <motion.h2
-              initial={{ y: '115%', opacity: 0 }}
-              whileInView={{ y: '0%', opacity: 1 }}
-              viewport={{ once: true, margin: '-50px' }}
-              transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
-              className="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-charcoal-900 text-balance"
-            >
-              {isMarathi ? 'इन्स्टाग्रामवर फॉलो करा' : 'Connect on Instagram'}
-            </motion.h2>
-          </div>
+          <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold text-charcoal-900 text-balance">
+            {isMarathi ? 'इन्स्टाग्रामवरील ताज्या घडामोडी' : 'Latest on Instagram'}
+          </h2>
 
           {/* BJP Orange & Green Lotus Accent line */}
           <motion.div

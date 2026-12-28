@@ -176,7 +176,7 @@ export const mockHomepageSections: HomepageSection[] = [
       'Sanjay (Bala) Vishwanathrao Bhegade is a seasoned political leader from Maval taluka in Pune district, Maharashtra. Commencing his public journey through grassroots youth organisation, he was elected to represent the Maval constituency in the Maharashtra Legislative Assembly for two consecutive terms (2009–2019). In June 2019, he was appointed Minister of State in the Government of Maharashtra, overseeing key portfolios including Labour, Environment, Relief and Rehabilitation, and Earthquake Rehabilitation. Throughout his public life, he has maintained direct engagement with the villages, towns, and communities across Maval.',
     content_mr:
       'संजय (बाळा) विश्वनाथराव भेगडे हे पुणे जिल्ह्यातील मावळ परिसरातील ज्येष्ठ राजकीय नेते आहेत. तळागाळातील युवा संघटनात्मक कार्यातून सार्वजनिक जीवनाची सुरुवात करून त्यांनी २००९ आणि २०१४ अशा सलग दोन विधानसभा निवडणुकांमध्ये मावळ मतदारसंघाचे प्रतिनिधित्व केले. जून २०१९ मध्ये त्यांची महाराष्ट्र शासनाच्या राज्यमंत्रीपदी नियुक्ती झाली, ज्या काळात त्यांनी कामगार, पर्यावरण, मदत व पुनर्वसन तसेच भूकंप पुनर्वसन खात्यांची जबाबदारी सांभाळली. आपल्या संपूर्ण सार्वजनिक वाटचालीत त्यांनी मावळ परिसरातील खेड्यापाड्यांशी, शहरांशी आणि नागरिकांशी निरंतर संवाद जपला आहे.',
-    image_url: '/images/curated/about/bala-bhegade-podium-portrait.jpg',
+    image_url: '/images/curated/about/bala-bhegade-namaste.png',
     image_focal_point: 'center top',
     cta_links: [
       { label_en: 'Explore Public Work', label_mr: 'विकासकामे पहा', url: '/public-work', variant: 'primary' },
@@ -732,7 +732,7 @@ export const mockSiteSettings = {
       'Sanjay (Bala) Vishwanathrao Bhegade is a seasoned political leader from Maval taluka in Pune district, Maharashtra. Commencing his public journey through grassroots youth organisation, he was elected to represent the Maval constituency in the Maharashtra Legislative Assembly for two consecutive terms (2009–2019). In June 2019, he was appointed Minister of State in the Government of Maharashtra, overseeing key portfolios including Labour, Environment, Relief and Rehabilitation, and Earthquake Rehabilitation. Throughout his public life, he has maintained direct engagement with the villages, towns, and communities across Maval.',
     bio_mr:
       'संजय (बाळा) विश्वनाथराव भेगडे हे पुणे जिल्ह्यातील मावळ परिसरातील ज्येष्ठ राजकीय नेते आहेत. तळागाळातील युवा संघटनात्मक कार्यातून सार्वजनिक जीवनाची सुरुवात करून त्यांनी २००९ आणि २०१४ अशा सलग दोन विधानसभा निवडणुकांमध्ये मावळ मतदारसंघाचे प्रतिनिधित्व केले. जून २०१९ मध्ये त्यांची महाराष्ट्र शासनाच्या राज्यमंत्रीपदी नियुक्ती झाली, ज्या काळात त्यांनी कामगार, पर्यावरण, मदत व पुनर्वसन तसेच भूकंप पुनर्वसन खात्यांची जबाबदारी सांभाळली. आपल्या संपूर्ण सार्वजनिक वाटचालीत त्यांनी मावळ परिसरातील खेड्यापाड्यांशी, शहरांशी आणि नागरिकांशी निरंतर संवाद जपला आहे.',
-    profile_image: '/images/curated/about/bala-bhegade-podium-portrait.jpg',
+    profile_image: '/images/curated/about/bala-bhegade-namaste.png',
   },
   contact: {
     office_address_en: 'Central Public Liaison Office, Talegaon Dabhade / Wadgaon Maval, Taluka Maval, District Pune, Maharashtra 410506',

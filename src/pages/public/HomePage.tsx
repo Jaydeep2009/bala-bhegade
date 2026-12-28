@@ -1,3 +1,5 @@
+import '@fontsource-variable/manrope';
+import './homepage.css';
 import React, { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
@@ -14,7 +16,7 @@ import PublicWorkSection from '@/components/public/PublicWorkSection';
 import NewsSection from '@/components/public/NewsSection';
 import EventsSection from '@/components/public/EventsSection';
 import GallerySection from '@/components/public/GallerySection';
-import BannerHdPhotosSection from '@/components/public/BannerHdPhotosSection';
+import ScrollLotus from '@/components/public/ScrollLotus';
 import InstagramSection from '@/components/public/InstagramSection';
 import ContactSection from '@/components/public/ContactSection';
 
@@ -30,7 +32,6 @@ const sectionComponentMap: Record<string, React.ComponentType<SectionComponentPr
   news: NewsSection,
   events: EventsSection,
   gallery: GallerySection,
-  banner_hd_photos: BannerHdPhotosSection,
   instagram: InstagramSection,
   contact: ContactSection,
 };
@@ -77,7 +78,8 @@ export default function HomePage() {
           <meta property="og:type" content="website" />
         </Helmet>
 
-        <main className="w-full">
+        <main className="home-page w-full">
+          <ScrollLotus />
           {visibleSections.map((section) => {
             const Component = sectionComponentMap[section.section_key];
             if (!Component) return null;

@@ -11,6 +11,7 @@
     "deploy": "npm run build && wrangler pages deploy dist --project-name bala-bhegade --branch main"
   },
   "dependencies": {
+    "@fontsource-variable/manrope": "^6.0.0",
     "@supabase/supabase-js": "^2.45.0",
     "framer-motion": "^11.3.0",
     "lucide-react": "^0.441.0",
@@ -18,12 +19,14 @@
     "react-dom": "^18.3.1",
     "react-helmet-async": "^2.0.5",
     "react-router-dom": "^6.26.0",
+    "three": "^0.188.0",
     "zod": "^3.23.8",
     "zustand": "^4.5.4"
   },
   "devDependencies": {
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
+    "@types/three": "^0.188.0",
     "@vitejs/plugin-react": "^4.3.1",
     "autoprefixer": "^10.4.20",
     "eslint": "^9.9.0",

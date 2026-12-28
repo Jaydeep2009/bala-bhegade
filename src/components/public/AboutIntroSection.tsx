@@ -89,7 +89,7 @@ export function AboutIntroSection({ section }: AboutIntroSectionProps) {
   const { isMarathi } = useLanguage();
   const current = section || defaultSection;
 
-  const defaultPortrait = '/images/curated/about/bala-bhegade-podium-portrait.jpg';
+  const defaultPortrait = '/images/curated/about/bala-bhegade-namaste.png';
 
   const [resolvedImageUrl, setResolvedImageUrl] = useState<string>(() => {
     const raw = current?.image_url;

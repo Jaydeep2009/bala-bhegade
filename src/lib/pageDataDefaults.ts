@@ -210,7 +210,7 @@ export const DEFAULT_ABOUT_PAGE_DATA: AboutPageData = {
       'A seasoned public leader associated with Maval in Pune district, Maharashtra. Having served a decade in the Maharashtra Legislative Assembly and as Minister of State, his public journey remains anchored in grassroots constituent service and balanced regional development.',
     bio_summary_mr:
       'पुणे जिल्ह्यातील मावळ परिसराशी संबंधित ज्येष्ठ राजकीय नेते. महाराष्ट्र विधानसभेत सलग दहा वर्षे आमदार म्हणून आणि राज्यमंत्री म्हणून कार्य केल्यानंतरही, तळागाळातील नागरिकांशी थेट संवाद आणि प्रादेशिक विकासासाठी ते सातत्याने कार्यरत आहेत.',
-    profile_image: '/images/curated/about/bala-bhegade-podium-portrait.jpg',
+    profile_image: '/images/curated/about/bala-bhegade-namaste.png',
     stat_terms: 2,
     stat_terms_label_en: 'MLA, Maval (2009–2019)',
     stat_terms_label_mr: 'मावळ आमदार (२००९–२०१९)',

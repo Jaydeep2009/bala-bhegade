@@ -129,6 +129,7 @@ export function HeroSection({ section, data }: HeroSectionProps) {
   return (
     <section
       role="region"
+      data-slide={currentIndex + 1}
       aria-roledescription="carousel"
       aria-label={isMarathi ? 'मुख्य दालन' : 'Featured Campaign Hero Carousel'}
       tabIndex={0}
@@ -140,7 +141,7 @@ export function HeroSection({ section, data }: HeroSectionProps) {
       {/* ============================================================ */}
       {/* 1. RESPONSIVE IMAGE STAGE (Edge-to-edge, zero side margins)  */}
       {/* ============================================================ */}
-      <div className="relative w-full aspect-[4/3] lg:aspect-auto lg:absolute lg:inset-0 lg:h-full overflow-hidden bg-charcoal-950">
+      <div className="hero-photo relative w-full aspect-[4/3] lg:aspect-auto lg:absolute lg:inset-0 lg:h-full overflow-hidden bg-charcoal-950">
         <AnimatePresence initial={false} custom={direction} mode="wait">
           <motion.div
             key={activeSlide.id}

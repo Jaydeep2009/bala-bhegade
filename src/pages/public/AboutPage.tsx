@@ -65,7 +65,7 @@ export default function AboutPage() {
     title_mr: mockSiteSettings.profile.title_mr,
     bio_en: mockSiteSettings.profile.bio_en,
     bio_mr: mockSiteSettings.profile.bio_mr,
-    profile_image: passedImage || mockSiteSettings.profile.profile_image || '/images/curated/about/bala-bhegade-podium-portrait.jpg',
+    profile_image: passedImage || mockSiteSettings.profile.profile_image || '/images/curated/about/bala-bhegade-namaste.png',
   }));
 
   useEffect(() => {
@@ -105,7 +105,7 @@ export default function AboutPage() {
   const heroImage =
     pageData.hero.profile_image && !pageData.hero.profile_image.includes('placeholder-profile')
       ? pageData.hero.profile_image
-      : profile.profile_image || '/images/curated/about/bala-bhegade-podium-portrait.jpg';
+      : profile.profile_image || '/images/curated/about/bala-bhegade-namaste.png';
 
   const displayBio = useAutoTranslate(heroBio, heroBioMr);
   const displayTitle = useAutoTranslate(heroTitle, heroTitleMr);
